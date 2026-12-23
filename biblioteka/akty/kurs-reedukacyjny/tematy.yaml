@@ -1,0 +1,3 @@
+# Tematy przypisane przepisom: adres przepisu -> tematy ("akt" = cały akt).
+# Wygenerowane regułami z tags/rules/pl_driving.yaml w repozytorium LawHub.
+akt: [transport.drivers.license, transport.road.penalties]

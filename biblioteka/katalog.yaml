@@ -1,0 +1,64 @@
+# Akty w bibliotece. Każdy akt leży w bibliotece raz, w folderze akty/<nazwa>;
+# księgi odwołują się do aktów po tej nazwie.
+#
+#   eli:   identyfikator aktu (adres w Dzienniku Ustaw). Zmiany prawa zawsze wskazują ten akt.
+#   tekst: dokument, z którego bierzemy treść, jeśli to nie sam akt (np. obwieszczenie
+#          z tekstem jednolitym rozporządzenia).
+#   tytul: krótka nazwa do spisów treści; pełny tytuł trafia do akt.yaml.
+akty:
+  prawo-o-ruchu-drogowym:
+    eli: DU/1997/602
+    tytul: Prawo o ruchu drogowym
+  znaki-i-sygnaly-drogowe:
+    eli: DU/2002/1393
+    tekst: DU/2019/2310
+    tytul: Znaki i sygnały drogowe
+    tytul_pelny: Rozporządzenie Ministrów Infrastruktury oraz Spraw Wewnętrznych i Administracji z dnia 31 lipca 2002 r. w sprawie znaków i sygnałów drogowych
+  kierujacy-pojazdami:
+    eli: DU/2011/151
+    tytul: Ustawa o kierujących pojazdami
+  szkolenie-kandydatow-na-kierowcow:
+    eli: DU/2016/280
+    tytul: Szkolenie kandydatów na kierowców, instruktorów i wykładowców
+  egzaminy-na-prawo-jazdy:
+    eli: DU/2023/2659
+    tytul: Egzaminy na prawo jazdy
+  wydawanie-praw-jazdy:
+    eli: DU/2025/1073
+    tytul: Wydawanie praw jazdy i innych dokumentów
+  kurs-doksztalcajacy:
+    eli: DU/2018/2250
+    tytul: Kurs dokształcający i szkolenie dla młodych kierowców
+  kurs-reedukacyjny:
+    eli: DU/2022/2558
+    tytul: Kurs reedukacyjny
+  rejestracja-pojazdow:
+    eli: DU/2024/1709
+    tytul: Rejestracja i oznaczanie pojazdów
+  badania-techniczne-pojazdow:
+    eli: DU/2012/996
+    tytul: Badania techniczne pojazdów
+  ubezpieczenia-obowiazkowe:
+    eli: DU/2003/1152
+    tytul: Ustawa o ubezpieczeniach obowiązkowych (OC)
+  kontrola-ruchu-drogowego:
+    eli: DU/2019/2141
+    tytul: Kontrola ruchu drogowego
+  punkty-karne:
+    eli: DU/2026/724
+    tytul: Ewidencja kierowców naruszających przepisy (punkty karne)
+  kodeks-wykroczen:
+    eli: DU/1971/114
+    tytul: Kodeks wykroczeń
+  kodeks-postepowania-w-sprawach-o-wykroczenia:
+    eli: DU/2001/1148
+    tytul: Kodeks postępowania w sprawach o wykroczenia
+  kodeks-karny:
+    eli: DU/1997/553
+    tytul: Kodeks karny
+  drogi-publiczne:
+    eli: DU/1985/60
+    tytul: Ustawa o drogach publicznych
+  transport-drogowy:
+    eli: DU/2001/1371
+    tytul: Ustawa o transporcie drogowym

@@ -1,0 +1,18 @@
+# Tematy przypisane przepisom: adres przepisu -> tematy ("akt" = cały akt).
+# Wygenerowane regułami z tags/rules/pl_driving.yaml w repozytorium LawHub.
+akt: [transport.drivers.license]
+par_6/pt_3/lit_a: [transport.road.alcohol]
+par_6/par_1/pt_1: [transport.road.speed]
+par_6/par_1/pt_1/lit_a: [transport.road.speed]
+par_6/par_1/pt_1/lit_b: [transport.road.speed]
+par_6/par_1/pt_2: [transport.road.speed]
+par_6/par_1/pt_2/lit_a: [transport.road.speed]
+par_6/par_1/pt_2/lit_b: [transport.road.speed]
+par_6/par_1/pt_2/lit_c: [transport.road.speed]
+par_6/par_1/pt_3: [transport.road.speed]
+par_6/par_1/pt_3/lit_a: [transport.road.speed]
+par_6/par_1/pt_3/lit_b: [transport.road.speed]
+par_6/par_1/pt_3/lit_c: [transport.road.speed]
+par_6/par_3~2: [transport.road.speed]
+par_6/par_4~2: [transport.road.speed]
+par_6/par_5: [transport.road.speed]

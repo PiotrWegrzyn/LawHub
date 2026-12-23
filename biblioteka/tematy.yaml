@@ -1,0 +1,78 @@
+# Drzewo tematów wspólne dla wszystkich ksiąg. Temat z kropkami to gałąź:
+# obserwowanie "transport.vehicles" obejmuje wszystkie tematy pod nim.
+# Wygenerowane z tags/rules/pl_driving.yaml w repozytorium LawHub.
+transport:
+  pl: Transport
+  en: Transport
+transport.commercial:
+  pl: Transport zarobkowy i taxi
+  en: Commercial transport and taxis
+transport.drivers:
+  pl: Kierowcy
+  en: Drivers
+transport.drivers.license:
+  pl: Prawo jazdy
+  en: Driving licence
+transport.drivers.professional:
+  pl: Kierowcy zawodowi
+  en: Professional drivers
+transport.road:
+  pl: Ruch drogowy
+  en: Road traffic
+transport.road.alcohol:
+  pl: Alkohol i środki odurzające
+  en: Alcohol and drugs
+transport.road.clean_transport_zones:
+  pl: Strefy czystego transportu
+  en: Clean transport zones
+transport.road.cycling:
+  pl: Rowery
+  hulajnogi i UTO: null
+  en: Bikes and e-scooters
+transport.road.infrastructure:
+  pl: Drogi publiczne
+  en: Public roads
+transport.road.parking:
+  pl: Zatrzymanie
+  postój i parkowanie: null
+  en: Stopping and parking
+transport.road.pedestrians:
+  pl: Piesi
+  en: Pedestrians
+transport.road.penalties:
+  pl: Kary
+  mandaty i punkty karne: null
+  en: Fines and penalty points
+transport.road.rules:
+  pl: Zasady ruchu
+  en: Traffic rules
+transport.road.signs:
+  pl: Znaki i sygnały drogowe
+  en: Road signs and signals
+transport.road.speed:
+  pl: Prędkość
+  en: Speed
+transport.vehicles:
+  pl: Pojazdy
+  en: Vehicles
+transport.vehicles.cars:
+  pl: Samochody osobowe
+  en: Passenger cars
+transport.vehicles.electric:
+  pl: Pojazdy elektryczne
+  en: Electric vehicles
+transport.vehicles.inspection:
+  pl: Badania techniczne
+  en: Vehicle inspection
+transport.vehicles.insurance:
+  pl: Ubezpieczenie OC
+  en: Motor insurance
+transport.vehicles.motorcycles:
+  pl: Motocykle i motorowery
+  en: Motorcycles and mopeds
+transport.vehicles.registration:
+  pl: Rejestracja pojazdów
+  en: Vehicle registration
+transport.vehicles.trucks:
+  pl: Samochody ciężarowe
+  en: Trucks

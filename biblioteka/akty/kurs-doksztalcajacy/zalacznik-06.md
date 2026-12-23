@@ -1,0 +1,8 @@
+<!-- lawhub {"kind": "annex", "number": "6", "label": "Załącznik nr 6", "heading": "WZÓR ZAŚWIADCZENIA O UKOŃCZENIU PRAKTYCZNEGO SZKOLENIA W ZAKRESIE ZAGROŻEŃ WZÓR ZAŚWIADCZENIA W O RUCHU UKOŃCZENIU DROGOWYM PRAKTYCZNEGO SZKOLENIA W ZAKRESIE ZAGROŻEŃ W RUCHU DROGOWYM Format A5 Format"} -->
+# Załącznik nr 6
+
+**WZÓR ZAŚWIADCZENIA O UKOŃCZENIU PRAKTYCZNEGO SZKOLENIA W ZAKRESIE ZAGROŻEŃ WZÓR ZAŚWIADCZENIA W O RUCHU UKOŃCZENIU DROGOWYM PRAKTYCZNEGO SZKOLENIA W ZAKRESIE ZAGROŻEŃ W RUCHU DROGOWYM Format A5 Format**
+
+> Tekst załącznika wyodrębniony z PDF (często wzory formularzy); może być nieczytelny.
+
+..…...…………………….……….......

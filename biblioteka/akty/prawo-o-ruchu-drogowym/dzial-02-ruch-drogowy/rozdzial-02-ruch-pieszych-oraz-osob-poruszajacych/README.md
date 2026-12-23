@@ -1,0 +1,13 @@
+<!-- lawhub {"kind": "chapter", "number": "2", "label": "Rozdział 2", "heading": "Ruch pieszych oraz osób poruszających się przy użyciu urządzenia wspomagającego ruch"} -->
+# Rozdział 2
+
+**Ruch pieszych oraz osób poruszających się przy użyciu urządzenia wspomagającego ruch**
+
+## Zawartość
+
+- [Art. 11.](art-0011.md) — Pieszy jest obowiązany korzystać z drogi dla pieszych lub drogi dla pieszych i rowerów, a…
+- [Art. 12.](art-0012.md) — Kolumna pieszych, z wyjątkiem pieszych w wieku do 10 lat, może się poruszać tylko prawą…
+- [Art. 13.](art-0013.md) — Pieszy wchodzący na jezdnię, drogę dla rowerów lub torowisko albo przechodzący przez te…
+- [Art. 14.](art-0014.md) — Zabrania się:
+- [Art. 15.](art-0015.md) — Przepisów art. 11–14 nie stosuje się w razie zamknięcia ruchu pojazdów na drodze.
+- [Art. 15a.](art-0015a.md) — Osoba poruszająca się przy użyciu urządzenia wspomagającego ruch jest obowiązana…

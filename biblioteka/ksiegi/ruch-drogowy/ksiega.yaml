@@ -1,0 +1,51 @@
+# Definicja księgi (edytowana ręcznie). README.md obok jest generowany z tego pliku.
+tytul: Ruch drogowy
+opis: >-
+  Przepisy dla kierowców, pieszych, rowerzystów i właścicieli pojazdów: zasady ruchu,
+  znaki, prawo jazdy, rejestracja i badania techniczne, ubezpieczenie OC, kontrole drogowe,
+  mandaty, punkty karne i przestępstwa drogowe.
+czesci:
+  - tytul: Zasady ruchu drogowego
+    opis: Główna ustawa „kodeksu drogowego”, czyli zasady ruchu, pojazdy, kierowanie i kontrola ruchu.
+    akty:
+      - akt: prawo-o-ruchu-drogowym
+  - tytul: Znaki i sygnały drogowe
+    akty:
+      - akt: znaki-i-sygnaly-drogowe
+  - tytul: Kierowcy i prawo jazdy
+    akty:
+      - akt: kierujacy-pojazdami
+      - akt: szkolenie-kandydatow-na-kierowcow
+      - akt: egzaminy-na-prawo-jazdy
+      - akt: wydawanie-praw-jazdy
+      - akt: kurs-doksztalcajacy
+      - akt: kurs-reedukacyjny
+  - tytul: Pojazdy
+    akty:
+      - akt: rejestracja-pojazdow
+      - akt: badania-techniczne-pojazdow
+      - akt: ubezpieczenia-obowiazkowe
+        zakres:
+          - Rozdział 2 Ubezpieczenie OC posiadaczy pojazdów mechanicznych
+          - Rozdział 6 Kontrola spełnienia obowiązku
+  - tytul: Kontrole, wykroczenia i kary
+    akty:
+      - akt: kontrola-ruchu-drogowego
+      - akt: punkty-karne
+      - akt: kodeks-wykroczen
+        zakres:
+          - Rozdział XI Wykroczenia przeciwko bezpieczeństwu i porządkowi w komunikacji
+      - akt: kodeks-postepowania-w-sprawach-o-wykroczenia
+        zakres:
+          - Rozdział 17 Postępowanie mandatowe
+      - akt: kodeks-karny
+        zakres:
+          - Rozdział XXI Przestępstwa przeciwko bezpieczeństwu w komunikacji
+  - tytul: Drogi i transport zarobkowy
+    akty:
+      - akt: drogi-publiczne
+      - akt: transport-drogowy
+braki:
+  - Taryfikator mandatów (rozporządzenie w sprawie wysokości grzywien nakładanych w drodze mandatów karnych)
+  - Warunki techniczne pojazdów i ich niezbędne wyposażenie
+  - Pozostałe akty wykonawcze do Prawa o ruchu drogowym

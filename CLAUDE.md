@@ -8,6 +8,16 @@ follow tags; their own AI can connect over MCP. See README.md for the model.
 - Import beta data: `python manage.py import_nalegalu --seed pl_driving --nalegalu <path to nalegalu checkout>`
 - Run site + MCP: `uvicorn config.asgi:application --reload` (`runserver` serves the site but not `/mcp`)
 
+## Law library (`biblioteka/`)
+- Acts as Markdown: one folder per act, one file per article (`art-0081.md`, regulations `par-0001.md`).
+  Folder READMEs list their contents in order and are the reader's order manifest.
+- Hand-edited: `biblioteka/katalog.yaml` (acts) and `biblioteka/ksiegi/*/ksiega.yaml` (books). Everything under
+  `biblioteka/akty/` is generated: `python manage.py build_library biblioteka --nalegalu <checkout>`.
+- `laws/library/`: `writer.py` and `reader.py` must round-trip (tests check it on fixtures; rebuild + compare on real acts
+  after changing either). `import_library` loads the library into the database.
+- nalegalu texts carry "[replaced]" / "<future>" markers; `load_act(variant="current"|"future")` resolves them.
+  The library holds today's text; the difference is listed per act as pending changes (future PRs).
+
 ## Layout
 - `laws/domain/units.py`: framework-free `Unit` tree; every source parses into it. Keep Django out of it.
 - `laws/sources/`: one module per source (`nalegalu.py` now, Sejm ELI API next).

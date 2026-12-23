@@ -61,6 +61,16 @@ acts:
   pl:DU/2011/151: [transport.drivers, transport.drivers.license]  # o kierujących pojazdami
   pl:DU/1971/114: []                                         # Kodeks wykroczeń: rules only
   pl:DU/2019/2310: [transport.road.signs]                    # znaki i sygnały drogowe (t.j.)
+  pl:DU/2002/1393: [transport.road.signs]                    # znaki i sygnały drogowe (akt bazowy)
+  pl:DU/2016/280: [transport.drivers.license]                # szkolenie kandydatów na kierowców
+  pl:DU/2023/2659: [transport.drivers.license]               # egzaminy na prawo jazdy
+  pl:DU/2025/1073: [transport.drivers.license]               # wydawanie praw jazdy
+  pl:DU/2018/2250: [transport.drivers.license]               # kurs dokształcający
+  pl:DU/2022/2558: [transport.drivers.license, transport.road.penalties]  # kurs reedukacyjny
+  pl:DU/2024/1709: [transport.vehicles.registration]         # rejestracja pojazdów
+  pl:DU/2012/996: [transport.vehicles.inspection]            # badania techniczne
+  pl:DU/2019/2141: [transport.road.rules]                    # kontrola ruchu drogowego
+  pl:DU/2026/724: [transport.road.penalties]                 # punkty karne
   pl:DU/2003/1152: [transport.vehicles.insurance]            # ubezpieczenia obowiązkowe
   pl:DU/1985/60: [transport.road.infrastructure]             # o drogach publicznych
   pl:DU/2001/1371: [transport.commercial]                    # o transporcie drogowym

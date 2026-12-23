@@ -1,0 +1,13 @@
+<!-- lawhub {"kind": "chapter", "number": "4a", "label": "Rozdział 4a", "heading": "Świadectwo kierowcy"} -->
+# Rozdział 4a
+
+**Świadectwo kierowcy**
+
+## Zawartość
+
+- [Art. 32a.](art-0032a.md) — Do kierowcy niebędącego obywatelem państwa członkowskiego Unii Europejskiej lub państwa…
+- [Art. 32b.](art-0032b.md) — Główny Inspektor Transportu Drogowego, w drodze decyzji administracyjnej, wydaje, odmawia…
+- [Art. 32c.](art-0032c.md) — Organem uprawnionym do przeprowadzania kontroli wydanych świadectw kierowcy jest Główny…
+- [Art. 32d.](art-0032d.md) — (utracił moc)
+- [Art. 32e.](art-0032e.md) — Główny Inspektor Transportu Drogowego prowadzi rejestr wydanych świadectw kierowcy.
+- [Art. 32f.](art-0032f.md) — Główny Inspektor Transportu Drogowego może w każdym czasie wezwać przedsiębiorcę…

@@ -32,6 +32,8 @@ KIND_RANK = {
     "point": 9,
     "letter": 10,
     "indent": 11,
+    # Annexes (załączniki) follow the whole act; rank 1 puts them at top level.
+    "annex": 1,
 }
 
 KIND_ABBR = {
@@ -46,6 +48,7 @@ KIND_ABBR = {
     "point": "pt",
     "letter": "lit",
     "indent": "ind",
+    "annex": "zal",
 }
 
 # Structural containers (chapters etc.) group articles but are not part of an

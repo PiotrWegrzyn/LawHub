@@ -112,6 +112,16 @@ how a change lands.
    zone), EU law (EUR-Lex), then other countries.
 5. ~~Terraform for hosting~~ done: see [infra/README.md](infra/README.md).
 
+## Law library
+
+`biblioteka/` holds the law itself as a browsable repository: one folder per
+act, one Markdown file per article, books (`ksiegi/`) as curated tables of
+contents over the acts, and topics in `tematy.yaml` files. The first book is
+**Ruch drogowy** (18 acts). Rebuild it with
+`python manage.py build_library biblioteka --nalegalu <nalegalu checkout>` and
+load it into the database with `python manage.py import_library biblioteka`.
+See `biblioteka/README.md`.
+
 ## Connect your AI (MCP)
 
 Run the site with `uvicorn config.asgi:application`; it serves the MCP
