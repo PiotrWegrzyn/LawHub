@@ -41,7 +41,7 @@ rules:
   transport.road.signs: ['znak(?:u|i|ów|iem)? drogow', 'sygnał(?:u|y|ów)? drogow', 'sygnaliz']
   transport.road.alcohol: ['alkohol', 'stanie nietrzeźwości', 'stanie po użyciu', 'środk(?:a|ów|i) działając(?:ego|ych) podobnie']
   transport.road.pedestrians: ['piesz(?:y|ych|ego|ym)\b', 'przejści(?:e|a|u) dla pieszych']
-  transport.road.cycling: ['rower', 'hulajn', 'urządze(?:nie|nia|ń) transportu osobistego']
+  transport.road.cycling: ['(?<!moto)rower', 'hulajn', 'urządze(?:nie|nia|ń) transportu osobistego']
   transport.road.penalties: ['grzywn', 'mandat', 'punkt(?:y|ów)? karn', 'karze aresztu', 'nagany']
   transport.road.clean_transport_zones: ['stref(?:a|y|ie|ę) czystego transportu']
   transport.road.infrastructure: ['zarządc(?:a|y|ą) drogi', 'drog(?:a|i) publiczn', 'pas(?:a|ie)? drogow']

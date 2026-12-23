@@ -1,10 +1,10 @@
 # Tematy przypisane przepisom: adres przepisu -> tematy ("akt" = cały akt).
 # Wygenerowane regułami z tags/rules/pl_driving.yaml w repozytorium LawHub.
 akt: [transport.drivers.license]
-par_2: [transport.drivers.license, transport.road.cycling, transport.vehicles.motorcycles]
+par_2: [transport.drivers.license, transport.vehicles.motorcycles]
 par_2/par_4: [transport.vehicles.motorcycles]
 par_4: [transport.drivers.license]
-par_4/par_2: [transport.drivers.license, transport.road.cycling, transport.vehicles.motorcycles]
+par_4/par_2: [transport.drivers.license, transport.vehicles.motorcycles]
 par_4/par_3: [transport.drivers.license]
 par_7/par_1: [transport.drivers.license]
 par_9/par_1: [transport.drivers.license]
@@ -24,4 +24,4 @@ par_26/par_2: [transport.drivers.license]
 par_29/par_3: [transport.drivers.license]
 par_31/par_2: [transport.drivers.license]
 par_36: [transport.drivers.license, transport.drivers.professional, transport.road.alcohol, transport.road.cycling, transport.road.parking, transport.road.pedestrians, transport.road.signs, transport.road.speed, transport.vehicles.motorcycles]
-chp_3: [transport.drivers.license, transport.road.cycling, transport.vehicles.motorcycles]
+chp_3: [transport.drivers.license, transport.vehicles.motorcycles]
