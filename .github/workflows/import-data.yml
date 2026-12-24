@@ -2,7 +2,8 @@ name: Update law
 
 # Every morning: refreshes the catalogue of acts from the Sejm's API, fetches the texts that changed,
 # and compares them with the wording the life-event guides were checked against. The run fails when a
-# guide needs correcting, so GitHub e-mails you; the log says which step and what changed.
+# guide needs correcting; the log says which step and what changed. Whether GitHub also e-mails you
+# depends on your notification settings (Settings -> Notifications -> Actions).
 # Run it by hand once after the first deploy to fill the database.
 # Needs the repository secret NEON_DIRECT_URL (Neon's direct, non-pooler connection string).
 on:

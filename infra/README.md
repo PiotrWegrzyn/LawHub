@@ -96,8 +96,7 @@ for the public URL; the container answers both). The site is at
 
 *Actions → Update law → Run workflow*. It loads the catalogue of acts in force and
 the texts the guides cite from the Sejm into Neon. Afterwards it runs every
-morning on its own, and fails (GitHub e-mails you) when a guide no longer
-matches the law.
+morning on its own, and turns red when a guide no longer matches the law.
 
 ### 7. Log in
 
