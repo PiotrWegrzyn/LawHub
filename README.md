@@ -80,7 +80,10 @@ attention.
   force yet, with their date and the amending act. They are stored per version
   (`ActVersion.pending`) and shown next to the provision they change.
 - **Regulations** have no unified text. We read the latest consolidated text
-  and name the later amendments it doesn't include.
+  and name the later amendments it doesn't include. Its annexes are left out,
+  and the page says so.
+- `update_law` refuses a text that shrank to less than half of the current one:
+  that is a parsing or download error, not a change of the law.
 - Acts published only as scans can't be opened; the page links to ISAP.
 
 ## Data model

@@ -7,9 +7,11 @@ from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
+from guides.content import LawRef
 from laws.catalogue import find_acts
-from laws.models import Act, ProvisionText
-from laws.services import import_official_text, load_act, sync_catalogue
+from laws.management.commands import update_law
+from laws.models import Act, ActVersion, ProvisionText
+from laws.services import SuspiciousText, import_official_text, load_act, sync_catalogue
 from laws.sources import nalegalu, sejm_api, sejm_text
 from tags.models import ProvisionTag
 
@@ -111,6 +113,18 @@ class LoadActTests(SimpleTestCase):
         self.assertEqual(units["par_15/pt_1"], "2 dni - w razie ślubu;")
         self.assertNotIn("par_1", units)  # that is the announcement, not the act
 
+    def test_missing_annexes_are_admitted(self):
+        item = catalogue_item(2310, "Obwieszczenie w sprawie ogłoszenia jednolitego tekstu", type="Obwieszczenie", textHTML=True, texts=[])
+        document = CONSOLIDATED_HTML + '<div id="_003" class="part"><h2>Załącznik nr 1</h2></div>'
+        text = self.load({"DU/1997/2310": item, "DU/1997/2310/text.html": document.encode()})
+        self.assertTrue(text.version_label.endswith("bez załączników, które są w ISAP"))
+
+    def test_consolidated_text_opened_by_its_own_number(self):
+        item = catalogue_item(2310, "Obwieszczenie w sprawie ogłoszenia jednolitego tekstu rozporządzenia", type="Obwieszczenie", textHTML=True, texts=[])
+        text = self.load({"DU/1997/2310": item, "DU/1997/2310/text.html": CONSOLIDATED_HTML.encode()})
+        self.assertIn("par_15/pt_1", {u.address for u, _ in text.root.walk()})
+        self.assertTrue(text.version_label.startswith("tekst jednolity"))
+
     def test_scan_only_act(self):
         with self.assertRaises(sejm_api.TextUnavailable):
             self.load({"DU/1997/9": catalogue_item(9, textHTML=False, texts=[{"type": "O", "fileName": "scan.pdf"}])})
@@ -183,6 +197,32 @@ class CatalogueTests(TestCase):
         report = import_official_text(text)
         self.assertFalse(report.is_new_version)
         self.assertEqual(len(Act.objects.get(source_id="DU/1997/209").current_version.pending), len(pending))
+
+    def test_a_text_that_shrank_suspiciously_is_refused(self):
+        import_official_text(self.official_text())
+        broken = self.official_text()
+        broken.root.children = broken.root.children[:1]
+        broken.root.children[0].children = []
+        with self.assertRaises(SuspiciousText):
+            import_official_text(broken)
+        self.assertGreater(Act.objects.get(source_id="DU/1997/209").current_version.provision_texts.count(), 50)
+
+    def test_update_law_fetches_only_what_is_missing_or_stale(self):
+        """The guides cite none of these acts; pretend they cite one that nobody has opened."""
+        import_official_text(self.official_text())  # DU/1997/209, up to date
+        for position, act_type in [(207, "statute"), (208, "regulation")]:
+            Act.objects.filter(source_id=f"DU/1997/{position}").update(act_type=act_type)
+            act = Act.objects.get(source_id=f"DU/1997/{position}")
+            ActVersion.objects.create(act=act, version_id="n", version_date="2026-07-08", label="n", source="nalegalu", content_hash="x")
+
+        def outdated():
+            with mock.patch.object(update_law, "load_guides") as guides:
+                guides.return_value.law_refs.return_value = [LawRef("DU/1959/62", "art_9")]
+                return update_law.Command()._outdated()
+
+        self.assertEqual(outdated(), ["DU/1959/62", "DU/1997/207"])
+        Act.objects.filter(source_id="DU/1997/209").update(source_changed_at="2027-01-02T08:00:00")
+        self.assertEqual(outdated(), ["DU/1959/62", "DU/1997/207", "DU/1997/209"])
 
     def test_driving_tags_stay_out_of_other_acts(self):
         import_official_text(self.official_text())

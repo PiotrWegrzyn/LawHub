@@ -65,7 +65,17 @@ def load_act(source_id: str) -> ChangeReport:
     return import_official_text(sejm_api.load_act(source_id))
 
 
+class SuspiciousText(Exception):
+    """A new text so much shorter than the current one that it is probably a parsing or download error."""
+
+
 def import_official_text(text: ActText) -> ChangeReport:
+    size = sum(1 for _ in text.root.walk())
+    known = ProvisionText.objects.filter(
+        version__is_current=True, version__act__source_id=text.act.source_id, version__act__jurisdiction__code=text.act.jurisdiction
+    ).count()
+    if size < known / 2:
+        raise SuspiciousText(f"{text.act.source_id} would shrink from {known} units to {size}; the current text stays")
     rules = TagRules.load()
     # The tag rules are written for road traffic law; elsewhere they would misfire.
     return import_act_text(text, source=sejm_api.SOURCE_NAME, rules=rules if rules.covers(text.act) else TagRules.empty())

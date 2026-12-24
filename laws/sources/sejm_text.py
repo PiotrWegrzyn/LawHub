@@ -291,6 +291,11 @@ def read_html(text: str, consolidated: bool = False) -> Unit:
     return root
 
 
+def has_annexes(text: str, consolidated: bool = False) -> bool:
+    """Whether the document has parts after the act itself, which `read_html` leaves out."""
+    return f'id="_{3 if consolidated else 2:03d}"' in text
+
+
 def _html_kind(tag: Tag) -> str | None:
     return next((_HTML_KINDS[c] for c in tag.get("class", []) if c in _HTML_KINDS), None)
 

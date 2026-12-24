@@ -107,14 +107,19 @@ def _from_html(act: ActMetadata, item: dict) -> ActText:
         source = item if eli == act.source_id else fetch_metadata(eli)
         if not source.get("textHTML"):
             continue
-        root = sejm_text.read_html(_get(f"{eli}/text.html").decode("utf-8"), consolidated=eli != act.source_id)
+        # An act can also be opened by its consolidated text's own number ("Obwieszczenie ... ").
+        is_consolidated = eli != act.source_id or act.act_type == "consolidated_text"
+        document = _get(f"{eli}/text.html").decode("utf-8")
+        root = sejm_text.read_html(document, consolidated=is_consolidated)
         if not root.children:
             continue
         later = [r["id"] for r in _references(item, "Akty zmieniające") if _eli_key(r["id"]) > _eli_key(eli)]
-        name = "tekst jednolity" if eli != act.source_id else "tekst ogłoszony"
+        name = "tekst jednolity" if is_consolidated else "tekst ogłoszony"
         label = f"{name} {source.get('displayAddress', eli)}"
         if later:
             label += f"; nie obejmuje późniejszych zmian: {', '.join(sorted(later, key=_eli_key))}"
+        if sejm_text.has_annexes(document, consolidated=is_consolidated):
+            label += "; bez załączników, które są w ISAP"
         return ActText(
             act=act, version_id=eli, version_date=source.get("promulgation") or act.published_on, version_label=label, root=root
         )

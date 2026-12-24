@@ -43,9 +43,13 @@ class Command(BaseCommand):
             raise SystemExit(1)
 
     def _outdated(self) -> list[str]:
+        """Acts to fetch: cited but missing, changed at the source, or statutes still from nalegalu.
+
+        Regulations from nalegalu stay: their official HTML leaves annexes out.
+        """
         cited = {ref.act for ref in load_guides().law_refs()}
         current = {
-            act.source_id: act.versions.filter(is_current=True).first()
+            act.source_id: act.versions.filter(is_current=True).select_related("act").first()
             for act in Act.objects.filter(jurisdiction__code="pl", versions__is_current=True).distinct()
         }
         changed_at = dict(Act.objects.filter(jurisdiction__code="pl", source_id__in={*cited, *current}).values_list("source_id", "source_changed_at"))
@@ -53,6 +57,6 @@ class Command(BaseCommand):
             eli
             for eli in {*cited, *current}
             if not (version := current.get(eli))
-            or version.source != sejm_api.SOURCE_NAME
-            or version.source_changed_at != changed_at[eli]
+            or (version.source == sejm_api.SOURCE_NAME and version.source_changed_at != changed_at[eli])
+            or (version.source != sejm_api.SOURCE_NAME and version.act.act_type in {Act.ActType.STATUTE, Act.ActType.CODE})
         )
