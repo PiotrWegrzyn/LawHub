@@ -8,15 +8,16 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{% url 'laws:home' %}">LawHub</a>
+    <a class="brand" href="{% url 'guides:home' %}">LawHub</a>
     <form class="search" action="{% url 'laws:search' %}">
-      <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Szukaj w przepisach…" aria-label="Szukaj">
+      <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Szukaj w przepisach…" aria-label="Szukaj w przepisach">
     </form>
     <nav>
-      <a href="{% url 'tags:list' %}">Tematy</a>
-      {% if user.is_authenticated %}<a href="{% url 'connect:page' %}">Połącz AI</a>{% endif %}
+      <a href="{% url 'laws:acts' %}">Ustawy</a>
       {% if user.is_authenticated %}
+        <a href="{% url 'guides:me' %}">O mnie</a>
         <a href="{% url 'accounts:subscriptions' %}">Obserwowane</a>
+        <a href="{% url 'connect:page' %}">Połącz AI</a>
         <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}<button class="link">Wyloguj</button></form>
       {% else %}
         <a href="{% url 'accounts:login' %}">Zaloguj</a>
@@ -24,10 +25,14 @@
       {% endif %}
     </nav>
   </header>
-  <main>
-    {% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}
+  <main class="{% block main_class %}{% endblock %}">
+    {% for message in messages %}<p class="flash {{ message.tags }}">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
-  <footer>Wersja beta. Teksty z bazy <a href="https://github.com/nalegaluorg/nalegalu">nalegalu</a> (CC0). Jedynym urzędowym źródłem prawa jest Dziennik Ustaw.</footer>
+  <footer>
+    Wersja beta. Teksty ustaw pochodzą z API Sejmu. Urzędowym źródłem prawa jest Dziennik Ustaw, a listy kroków
+    nie zastępują porady prawnej.
+  </footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

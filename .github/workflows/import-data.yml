@@ -1,40 +1,35 @@
-name: Import law data
+name: Update law
 
-# Loads the beta corpus from nalegalu into the hosted database.
+# Every morning: refreshes the catalogue of acts from the Sejm's API, fetches the texts that changed,
+# and compares them with the wording the life-event guides were checked against. The run fails when a
+# guide needs correcting, so GitHub e-mails you; the log says which step and what changed.
+# Run it by hand once after the first deploy to fill the database.
 # Needs the repository secret NEON_DIRECT_URL (Neon's direct, non-pooler connection string).
 on:
+  schedule:
+    - cron: "43 3 * * *"
   workflow_dispatch:
-    inputs:
-      seed:
-        description: Seed file in laws/sources/seeds (without .toml)
-        default: pl_driving
+
+concurrency:
+  group: update-law
+  cancel-in-progress: false
 
 jobs:
-  import:
+  update:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: update-only
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils
       - run: pip install -e ".[postgres]"
-      - name: Fetch only the seeded acts from nalegalu (the full repo is ~1.2 GB)
-        run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/nalegaluorg/nalegalu ../nalegalu
-          dirs=$(python - <<'PY'
-          import tomllib
-          acts = tomllib.load(open("laws/sources/seeds/${{ inputs.seed }}.toml", "rb"))["acts"]
-          for a in acts:
-              pub, year, pos = a["eli"].split("/")
-              print(f"*/W{pub}{year}???{int(pos):04d}")
-          PY
-          )
-          git -C ../nalegalu sparse-checkout set --no-cone $dirs
-      - name: Import
-        env:
-          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
-          DJANGO_DEBUG: "0"
-          DJANGO_SECRET_KEY: import-only
-        run: |
-          python manage.py migrate --noinput
-          python manage.py import_nalegalu --seed ${{ inputs.seed }} --nalegalu ../nalegalu
+      - run: python manage.py update_law
+      - name: Do the guides still match the law?
+        if: always()
+        run: python manage.py check_guides

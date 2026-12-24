@@ -32,18 +32,23 @@ from pathlib import Path
 
 import yaml
 
-from laws.domain.units import ActMetadata, ActText, Unit, assign_addresses
+from laws.domain.units import KIND_RANK, ActMetadata, ActText, Unit, assign_addresses
 from laws.sources.pl import normalize_act_type
 
 SOURCE_NAME = "nalegalu"
 
-_NUM = r"\d+[a-z]*(?:[¹²³⁴⁵⁶⁷⁸⁹⁰]+)?"
+# "81", "81a", "182¹", "182¹a"
+NUM = _NUM = r"\d+[a-z]*(?:[¹²³⁴⁵⁶⁷⁸⁹⁰]+[a-z]*)?"
+# Line prefix for wrap-up text after a list, followed by the level that owns the
+# list: 1 = paragraph or article, 2 = point. Written by `sejm_text`.
+TAIL_MARK = "~tail~"
 
 _CONTAINERS = [
     (re.compile(r"^(?:CZĘŚĆ|Część)\s+(\S+)\s*(.*)$"), "part"),
     (re.compile(r"^(?:KSIĘGA|Księga)\s+(\S+)\s*(.*)$"), "book"),
     (re.compile(r"^(?:TYTUŁ|Tytuł)\s+([IVXLC]+[a-z]*)\b\s*(.*)$"), "title"),
-    (re.compile(r"^(?:DZIAŁ|Dział)\s+([IVXLC]+[a-z]*|\d+[a-z]*)\b\s*(.*)$"), "division"),
+    # The Labour Code numbers its divisions in words: "DZIAŁ PIERWSZY".
+    (re.compile(r"^(?:DZIAŁ|Dział)\s+([IVXLC]+[a-z]*|\d+[a-z]*|[A-ZĄĆĘŁŃÓŚŹŻ]{5,}[a-z]?)\b\s*(.*)$"), "division"),
     (re.compile(r"^(?:ROZDZIAŁ|Rozdział)\s+([IVXLC]+[a-z]*|\d+[a-z]*)\b\s*(.*)$"), "chapter"),
     (re.compile(r"^(?:ODDZIAŁ|Oddział)\s+(\d+[a-z]*)\b\s*(.*)$"), "section"),
 ]
@@ -330,6 +335,14 @@ def parse_body(body: str) -> Unit:
 
         if pending_heading is not None and not _PARAGRAPH.match(stripped) and not line.lstrip().startswith("- "):
             pending_heading.heading = f"{pending_heading.heading or ''} {stripped}".strip()
+            continue
+
+        if stripped.startswith(TAIL_MARK) and _inside_provision(stack):
+            level, _, text = stripped.removeprefix(TAIL_MARK).partition(" ")
+            owner = KIND_RANK["point" if level == "2" else "paragraph"]
+            while stack[-1].rank > owner:
+                stack.pop()
+            append_text(text)
             continue
 
         if (m := _LIST_ITEM.match(line)) and _inside_provision(stack):

@@ -1,0 +1,252 @@
+slug: biore-slub
+order: 3
+title: Biorę ślub
+lead: Formalności przed, dokumenty po i sprawy majątkowe
+icon: rings
+intro: Od wizyty w urzędzie po wymianę dokumentów. Zapytamy też o to, na co ślub ma wpływ.
+
+questions:
+  - key: ceremony
+    short: Rodzaj ślubu
+    ask: Jaki to ślub?
+    options:
+      civil: Cywilny
+      religious: {label: Kościelny ze skutkiem cywilnym, hint: konkordatowy lub innego wyznania}
+
+  - key: date
+    short: Dzień ślubu
+    ask: Kiedy jest ślub?
+    hint: Jeśli już po ślubie, też podaj datę. Pokażemy tylko to, co zostało.
+    kind: date
+    optional: Jeszcze nie wiem
+
+  - key: surname
+    short: Nazwisko
+    ask: Zmieniasz nazwisko?
+    options:
+      change: Tak
+      keep: Nie
+      unknown: Jeszcze nie wiem
+
+  - key: foreigner
+    short: Obywatelstwo
+    ask: Czy oboje macie polskie obywatelstwo?
+    options:
+      polish: Tak, oboje
+      foreign: Nie, jedno z nas nie ma
+
+  - key: status_before
+    short: Stan cywilny przed ślubem
+    ask: Jaki masz stan cywilny przed ślubem?
+    options:
+      single: Kawaler lub panna
+      divorced: Po rozwodzie
+      widowed: Wdowiec lub wdowa
+  - profile: work
+  - profile: children_count
+  - profile: children_years
+  - profile: car
+
+phases:
+  - title: Przed ślubem
+    steps:
+      - id: registry_office
+        title: Idźcie razem do urzędu stanu cywilnego
+        when: {ceremony: civil, not: {event_passed: true}}
+        text: >-
+          Weźcie dokumenty tożsamości. Na miejscu podpisujecie zapewnienie, że nic nie stoi na przeszkodzie
+          małżeństwu, i ustalacie termin. Od tej wizyty do ślubu musi minąć miesiąc.
+        where: Dowolny urząd stanu cywilnego
+        deadline: {months: 1, before: true, label: najpóźniej miesiąc przed ślubem}
+        law: [DU/2014/1741 art_76/par_1, DU/2014/1741 art_76/par_9, DU/1964/59 art_4]
+        notes:
+          - text: Zapewnienie jest ważne 6 miesięcy, więc nie idźcie za wcześnie. Z ważnego powodu urząd może skrócić miesiąc czekania.
+
+      - id: registry_certificate
+        title: Odbierzcie zaświadczenie dla duchownego
+        when: {ceremony: religious, not: {event_passed: true}}
+        text: >-
+          Idźcie razem do urzędu stanu cywilnego z dokumentami tożsamości. Bez tego zaświadczenia duchowny nie
+          może udzielić ślubu ze skutkiem cywilnym. Jest ważne 6 miesięcy.
+        where: Dowolny urząd stanu cywilnego
+        deadline: {label: "przed ślubem, ale nie wcześniej niż 6 miesięcy"}
+        law:
+          - DU/2014/1741 art_76/par_1
+          - DU/1964/59 art_4¹/par_1
+          - DU/1964/59 art_4¹/par_2
+          - DU/1964/59 art_8/par_1
+        notes:
+          - text: Po ślubie duchowny ma 5 dni na przekazanie dokumentów do urzędu. Dopiero wtedy powstaje akt małżeństwa.
+            law: [DU/1964/59 art_8/par_3]
+
+      - id: foreign_papers
+        title: Zbierzcie dokumenty osoby z zagranicy
+        when: {foreigner: foreign, not: {event_passed: true}}
+        text: >-
+          Potrzebny jest odpis aktu urodzenia i dokument z jej kraju, że może zawrzeć małżeństwo. Jeśli była już
+          w małżeństwie, także dowód, że ono ustało.
+        where: Urząd stanu cywilnego
+        law: [DU/2014/1741 art_79/par_1]
+
+      - id: surnames
+        title: Ustalcie nazwiska
+        when: {not: {event_passed: true}}
+        text: >-
+          Możecie wybrać jedno wspólne nazwisko, zostać przy swoich albo dołączyć drugie do swojego (najwyżej dwa
+          człony). Od razu wskazujecie też nazwisko przyszłych dzieci.
+        law: [DU/1964/59 art_25/par_1, DU/1964/59 art_25/par_2, DU/1964/59 art_25/par_3, DU/1964/59 art_88/par_2]
+
+      - id: property
+        title: Zdecydujcie, czy majątek ma być wspólny
+        text: >-
+          Z chwilą ślubu to, co zarobicie i kupicie, staje się wspólne. To, co mieliście wcześniej, zostaje osobne.
+          Jeśli wolicie rozdzielność, podpiszcie umowę u notariusza przed ślubem albo w dowolnym momencie po nim.
+        where: Notariusz, tylko jeśli chcecie to zmienić
+        law: [DU/1964/59 art_31/par_1, DU/1964/59 art_33, DU/1964/59 art_47/par_1]
+        notes:
+          - when: {work: business}
+            text: >-
+              Prowadzisz firmę. Jeśli druga osoba zgodzi się na Twoje zobowiązanie, wierzyciel może sięgnąć po Wasz
+              wspólny majątek. Przy rozdzielności jej majątek jest poza zasięgiem.
+            law: [DU/1964/59 art_41/par_1, DU/1964/59 art_41/par_2]
+
+  - title: Uważaj na zmiany
+    steps:
+      - id: widow_pension
+        title: Renta wdowia się skończy
+        when: {status_before: widowed}
+        todo: false
+        text: >-
+          Jeśli pobierasz rentę rodzinną razem z częścią swojej emerytury (tak zwaną rentę wdowią), prawo do obu
+          naraz kończy się dzień przed nowym ślubem.
+        law: [DU/1998/1118 art_95a/par_3, DU/1998/1118 art_95a/par_1]
+
+      - id: alimony
+        title: Alimenty od byłego małżonka wygasną
+        when: {status_before: divorced}
+        todo: false
+        text: Jeśli dostajesz alimenty na siebie, kończą się z dniem nowego ślubu. Alimentów na dzieci to nie dotyczy.
+        law: [DU/1964/59 art_60/par_3]
+
+      - id: single_parent_tax
+        title: Stracisz rozliczenie samotnego rodzica
+        when: {children_minor: {min: 1}}
+        todo: false
+        text: >-
+          Z preferencji dla osób samotnie wychowujących dzieci korzysta tylko ktoś bez małżonka. W zamian możecie
+          rozliczyć się wspólnie jako małżeństwo.
+        law: [DU/1991/350 art_6/par_4c, DU/1991/350 art_6/par_2]
+
+      - id: one_child_limit
+        title: Zmieni się limit ulgi na dziecko
+        when: {children_count: {min: 1, max: 1}}
+        todo: false
+        text: >-
+          Przy jednym dziecku ulga zależy od dochodu. Po pełnym roku w małżeństwie liczą się dochody Was obojga, a
+          limit to 112 000 zł.
+        law: [DU/1991/350 art_27f/par_2/pt_1]
+
+      - id: inheritance_children
+        title: Zmieni się dziedziczenie
+        when: {children_count: {min: 1}}
+        todo: false
+        text: >-
+          Bez testamentu mąż lub żona dziedziczy po Tobie razem z Twoimi dziećmi, w równych częściach i co najmniej
+          jedną czwartą. Jeśli chcesz inaczej, napisz testament.
+        law: [DU/1964/93 art_931/par_1]
+
+      - id: child_surname
+        title: Wspólne dziecko może zmienić nazwisko
+        when: {children_count: {min: 1}}
+        todo: false
+        text: Jeśli macie już wspólne dziecko, przy ślubie możecie wskazać jego nazwisko. Od 13. roku życia potrzebna jest jego zgoda.
+        law: [DU/1964/59 art_88/par_4]
+
+  - title: Po ślubie
+    steps:
+      - id: days_off
+        title: Weź 2 dni wolnego
+        when: {work: employee}
+        text: Pracodawca musi dać Ci 2 płatne dni z okazji ślubu. Nie zmniejszają urlopu.
+        where: Pracodawca
+        law: [DU/1996/281 par_15/pt_1, DU/1996/281 par_16/par_1]
+
+      - id: id_card
+        title: Wymień dowód osobisty
+        when: {surname: [change, unknown]}
+        text: Złóż wniosek od razu po zmianie nazwiska. Stary dowód straci ważność po 120 dniach od zmiany w rejestrze PESEL.
+        where: Dowolny urząd gminy lub miasta
+        cost: Bez opłat
+        deadline: {days: 120, label: "od razu, stary dowód działa najwyżej 120 dni"}
+        law:
+          - DU/2010/1131 art_46/par_1/pt_2
+          - DU/2010/1131 art_46/par_2/pt_2
+          - DU/2010/1131 art_50/par_3/pt_6
+
+      - id: passport
+        title: Wymień paszport
+        when: {surname: [change, unknown]}
+        text: Paszport na stare nazwisko też traci ważność po 120 dniach. Pamiętaj o tym przed podróżą poślubną.
+        where: Punkt paszportowy
+        deadline: {days: 120, label: stary paszport działa najwyżej 120 dni}
+        law: [DU/2022/350 art_74/pt_3]
+
+      - id: driving_licence
+        title: Wymień prawo jazdy
+        when: {surname: [change, unknown]}
+        text: Jeśli masz prawo jazdy, zgłoś zmianę nazwiska i złóż wniosek o nowy dokument.
+        where: Wydział komunikacji urzędu miasta lub starostwa
+        deadline: {days: 30, label: 30 dni od zmiany nazwiska}
+        law: [DU/2011/151 art_18/par_1]
+
+      - id: car_papers
+        title: Zgłoś nowe nazwisko do dowodu rejestracyjnego
+        when: {surname: [change, unknown], car: own}
+        text: Masz własne auto, więc dane właściciela w dowodzie rejestracyjnym też trzeba zmienić.
+        where: Wydział komunikacji urzędu miasta lub starostwa
+        deadline: {days: 30, label: 30 dni od zmiany nazwiska}
+        law: [DU/1997/602 art_78/par_2/pt_2]
+
+      - id: business_register
+        title: Zmień nazwisko w CEIDG
+        when: {surname: [change, unknown], work: business}
+        text: Prowadzisz firmę, więc nowe nazwisko musi trafić do rejestru przedsiębiorców.
+        where: biznes.gov.pl
+        cost: Bez opłat
+        deadline: {days: 7, label: 7 dni od zmiany nazwiska}
+        law: [DU/2018/647 art_15/par_1/pt_1]
+
+      - id: health_insurance
+        title: Zgłoś małżonka do ubezpieczenia, jeśli go nie ma
+        text: Dotyczy to osoby bez pracy i własnego ubezpieczenia zdrowotnego. Zgłasza ją druga osoba jako członka rodziny.
+        where: Pracodawca albo ZUS
+        deadline: {days: 7, label: 7 dni od ślubu}
+        law: [DU/2004/2135 art_67/par_3, DU/2004/2135 art_5/pt_3/lit_b]
+
+      - id: gifts
+        title: Zgłoś duże prezenty
+        text: >-
+          Od najbliższej rodziny (rodzice, dziadkowie, rodzeństwo) pieniądze są bez podatku, ale gdy od jednej osoby
+          dostaniesz w 5 lat łącznie ponad 36 120 zł, zgłoś to na druku SD-Z2 i przyjmij przelewem, nie gotówką.
+          Od przyjaciół bez podatku jest do 5733 zł od osoby.
+        where: Urząd skarbowy
+        deadline: {months: 6, label: 6 miesięcy od otrzymania}
+        law:
+          - DU/1983/207 art_4a/par_1
+          - DU/1983/207 art_4a/par_4
+          - DU/1983/207 art_9/par_1
+          - DU/1983/207 art_14/par_3
+          - DU/1983/207 art_17a/par_1
+
+      - id: joint_tax
+        title: Rozważcie wspólny PIT
+        text: >-
+          Opłaca się, gdy jedno z Was zarabia dużo więcej. Wspólnie rozliczycie się już za rok ślubu, jeśli od ślubu
+          do końca roku macie wspólność majątkową.
+        where: Zeznanie roczne, składane do końca kwietnia
+        law: [DU/1991/350 art_6/par_2, DU/1991/350 art_6/par_2a]
+
+      - id: update_profile
+        title: Zmień stan cywilny w „O mnie”
+        text: Kolejne listy będą wtedy uwzględniać, że masz męża lub żonę.
+        link: /me/marital/

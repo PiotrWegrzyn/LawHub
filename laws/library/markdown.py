@@ -32,9 +32,8 @@ _META = re.compile(r"^<!-- lawhub (\{.*\}) -->$")
 _PARAGRAPH_LINE = re.compile(r"^\*\*(.+?)\*\*(?: (.*))?$")
 _ITEM_LINE = re.compile(r"^( *)- \*\*(.+?)\*\*(?: (.*))?$")
 _TIRET_LINE = re.compile(r"^( *)- – ?(.*)$")
-_POINT_LABEL = re.compile(r"^(\d+[a-z]*[⁰¹²³⁴⁵⁶⁷⁸⁹]*)\)$")
 _LETTER_LABEL = re.compile(r"^([a-z]{1,3})\)$")
-_LABEL_NUMBER = re.compile(r"(\d+[a-z]*[⁰¹²³⁴⁵⁶⁷⁸⁹]*)")
+_LABEL_NUMBER = re.compile(r"(\d+[a-z]*(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+[a-z]*)?)")
 
 
 def escape(text: str, line_start: bool = True) -> str:

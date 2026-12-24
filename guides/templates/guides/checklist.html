@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ guide.title }} – LawHub{% endblock %}
+{% block main_class %}reading{% endblock %}
+{% block content %}
+<header class="list-head{% if guide.calm %} calm{% endif %}">
+  <h1>{{ guide.title }}</h1>
+  <details class="answers">
+    <summary>Dopasowana do Twoich odpowiedzi</summary>
+    <ul>
+      {% for item in answers %}
+        <li><a href="?ask={{ item.question.key }}" title="Zmień odpowiedź"><span>{{ item.question.short }}</span> {{ item.answer|default:"nie podano" }}</a></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% if not guide.calm %}
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ finished }}" aria-label="Zrobione kroki"><span style="--done: {{ finished }}; --total: {{ total }}"></span></div>
+  {% endif %}
+  <p class="summary">
+    <span id="finished">{{ finished }}</span> z {{ total }} zrobione.
+    {% if next_due %}Najbliższy termin: <strong>{{ next_due.due|date:"j E Y" }}</strong>, <a href="#{{ next_due.step.id }}">{{ next_due.step.title|lower }}</a>.
+    {% elif not event_date %}<a href="?ask=date">Podaj datę</a>, a policzymy terminy.{% endif %}
+  </p>
+</header>
+
+{% for title, items in phases %}
+<section class="phase">
+  <h2>{{ title }}</h2>
+  {% for item in items %}
+  <article class="step{% if item.done %} done{% endif %}{% if not item.step.todo %} info{% endif %}" id="{{ item.step.id }}">
+    {% if item.step.todo %}
+      <form method="post" action="{% url 'guides:toggle_step' checklist.pk item.step.id %}" class="tick">{% csrf_token %}
+        <button aria-pressed="{{ item.done|yesno:'true,false' }}" aria-label="Zrobione: {{ item.step.title }}"></button>
+      </form>
+    {% endif %}
+    <div class="step-body">
+      <h3>{{ item.step.title }}</h3>
+      {% if item.step.deadline %}
+        <p class="due{% if item.overdue %} overdue{% endif %}">
+          {% if item.due %}<strong>{{ item.step.deadline.starts|yesno:"od,do" }} {{ item.due|date:"j E Y" }}</strong> <span>{{ item.step.deadline.label }}</span>{% if item.overdue %} <span>· termin minął</span>{% endif %}
+          {% else %}<strong>{{ item.step.deadline.label }}</strong>{% endif %}
+        </p>
+      {% endif %}
+      <p>{{ item.step.text }}{% if item.step.link %} <a href="{{ item.step.link }}">Zmień teraz</a>{% endif %}</p>
+
+      {% for n in item.notes %}
+        <p class="note">{{ n.note.text }}{% if n.note.link %} <a href="{{ n.note.link }}" rel="noopener" target="_blank">Sprawdź u źródła</a>{% endif %}</p>
+      {% endfor %}
+
+      {% if item.step.where or item.step.cost %}
+      <dl class="facts">
+        {% if item.step.where %}<div>{% include "guides/_icon.html" with name="place" %}<dt>Gdzie</dt><dd>{{ item.step.where }}</dd></div>{% endif %}
+        {% if item.step.cost %}<div>{% include "guides/_icon.html" with name="cost" %}<dt>Koszt</dt><dd>{{ item.step.cost }}</dd></div>{% endif %}
+      </dl>
+      {% endif %}
+
+      {% if item.law_changed %}
+        <p class="alert changed">{% include "guides/_icon.html" with name="alert" %}<span>Przepis zmienił się, odkąd sprawdziliśmy ten krok. Poprawiamy go, a do tego czasu przeczytaj aktualną treść poniżej.</span></p>
+      {% endif %}
+      {% for b in item.upcoming %}{% for change in b.upcoming %}
+        <p class="alert">{% include "guides/_icon.html" with name="alert" %}<span>{% if change.already_in_force %}Od {{ change.in_force_from|date:"j E Y" }} obowiązuje{% elif change.in_force_from %}Od {{ change.in_force_from|date:"j E Y" }} zacznie obowiązywać{% else %}Przyjęto już{% endif %} zmiana: {{ b.citation }}.</span></p>
+      {% endfor %}{% endfor %}
+
+      {% if item.all_basis %}
+      <details class="law">
+        <summary>{% include "guides/_icon.html" with name="law" %}<span>Podstawa: {{ item.law_summary }}</span></summary>
+        {% for b in item.all_basis %}{% include "guides/_basis.html" %}{% endfor %}
+      </details>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+
+<form method="post" action="{% url 'guides:delete' checklist.pk %}" class="delete">{% csrf_token %}<button class="link">Usuń tę listę</button></form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/checklist.js' %}" defer></script>{% endblock %}

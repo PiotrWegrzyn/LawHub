@@ -1,0 +1,279 @@
+slug: urodzilo-sie-dziecko
+order: 2
+title: Urodziło mi się dziecko
+lead: Akt urodzenia, urlopy, 800+ i inne pieniądze
+icon: child
+intro: Zbierzemy urzędy, urlopy i świadczenia w jednej liście, z terminami.
+
+questions:
+  - key: parent
+    short: Rola
+    ask: Kim jesteś dla dziecka?
+    options:
+      mother: Mamą
+      father: Tatą
+
+  - key: date
+    short: Dzień narodzin
+    ask: Kiedy dziecko się urodziło?
+    hint: Od tego dnia policzymy terminy.
+    kind: date
+    optional: Jeszcze się nie urodziło
+
+  - profile: work
+  - key: sickness
+    short: Ubezpieczenie chorobowe
+    ask: Płacisz dobrowolne ubezpieczenie chorobowe?
+    hint: Widać je w deklaracji do ZUS jako osobną składkę. Od niej zależy zasiłek macierzyński.
+    when: {work: [business, contract], not: {work: employee}}
+    options:
+      paid: Tak, płacę
+      unpaid: Nie płacę
+      unknown: Nie wiem
+
+  - profile: marital
+  - profile: children_count
+    ask: Ile dzieci masz już w domu?
+    hint: Bez tego, które właśnie się urodziło.
+  - profile: children_years
+
+  - key: income
+    short: Dochód na osobę
+    ask: Jaki macie dochód na osobę w rodzinie?
+    hint: Miesięcznie, na rękę. Od tego zależy tylko jednorazowe becikowe.
+    options:
+      under: Do 1922 zł
+      over: Więcej niż 1922 zł
+      unknown: Nie wiem
+
+  - profile: car
+
+phases:
+  - title: Pierwsze trzy tygodnie
+    steps:
+      - id: birth_certificate
+        title: Zgłoś narodziny w urzędzie
+        text: >-
+          Wystarczy jedno z rodziców. Zgłosisz to w urzędzie stanu cywilnego w miejscu urodzenia dziecka
+          albo przez internet. Wybierasz wtedy najwyżej dwa imiona. Numer PESEL i zameldowanie urząd załatwia sam.
+        where: Urząd stanu cywilnego albo gov.pl
+        cost: Bez opłat
+        deadline: {days: 21, label: 21 dni od wystawienia karty urodzenia przez szpital}
+        law:
+          - DU/2014/1741 art_55/par_1
+          - DU/2014/1741 art_57/par_1
+          - DU/2014/1741 art_58a/par_1
+          - DU/2014/1741 art_59/par_1
+          - DU/2010/1427 art_16/par_1
+          - DU/2010/1427 art_29
+        notes:
+          - text: Po terminie urząd sam sporządzi akt urodzenia, bez Twojego oświadczenia o imieniu.
+            law: [DU/2014/1741 art_55/par_2]
+
+      - id: paternity
+        title: Uznajcie ojcostwo
+        when: {marital: [single, divorced, widowed]}
+        text: >-
+          Jeśli nie jesteście małżeństwem, tata oświadcza w urzędzie stanu cywilnego, że jest ojcem, a mama to
+          potwierdza od razu albo w ciągu 3 miesięcy. Najprościej zrobić to razem przy zgłaszaniu narodzin.
+        where: Urząd stanu cywilnego
+        cost: Bez opłat
+        law: [DU/1964/59 art_72/par_1, DU/1964/59 art_73/par_1, DU/1964/59 art_89/par_1]
+        notes:
+          - when: {marital: divorced, parent: mother}
+            text: >-
+              Jeśli od rozwodu nie minęło 300 dni, prawo uznaje za ojca Twojego byłego męża. Wtedy uznanie
+              ojcostwa nie wystarczy i sprawę rozstrzyga sąd.
+            law: [DU/1964/59 art_62/par_1]
+
+      - id: days_off
+        title: Weź 2 dni wolnego
+        when: {work: employee, parent: father}
+        text: Pracodawca musi dać Ci 2 płatne dni z okazji narodzin dziecka. Nie zmniejszają urlopu.
+        where: Pracodawca
+        law: [DU/1996/281 par_15/pt_1, DU/1996/281 par_16/par_1]
+
+      - id: health_insurance
+        title: Zgłoś dziecko do ubezpieczenia zdrowotnego
+        text: Zgłasza jedno z rodziców. Od dnia zgłoszenia dziecko ma prawo do leczenia w ramach NFZ.
+        deadline: {days: 7, label: 7 dni od narodzin}
+        law: [DU/2004/2135 art_67/par_3, DU/2004/2135 art_5/pt_3/lit_a]
+        notes:
+          - when: {work: employee}
+            text: Masz umowę o pracę, więc wystarczy, że zawiadomisz pracodawcę. Resztę robi kadrowa.
+          - when: {work: business, not: {work: employee}}
+            text: Prowadzisz firmę, więc wysyłasz zgłoszenie do ZUS samodzielnie (formularz ZCNA).
+
+      - id: maternity_pay_choice
+        title: Zdecyduj, jak wypłacać zasiłek macierzyński
+        when: {parent: mother, any: [{work: employee}, {sickness: paid}]}
+        text: >-
+          Możesz brać 81,5% podstawy przez cały urlop albo 100% za macierzyński i 70% za rodzicielski.
+          Pierwszy wariant wymaga wniosku w 21 dni. Bez niego działa drugi.
+        where: Pracodawca albo ZUS
+        deadline: {days: 21, label: 21 dni od porodu}
+        law:
+          - DU/1999/636 art_30a/par_1
+          - DU/1999/636 art_31/par_1
+          - DU/1999/636 art_31/par_2
+          - DU/1999/636 art_31/par_3
+        notes:
+          - when: {sickness: paid}
+            text: Zasiłek dostajesz, bo dziecko urodziło się w czasie ubezpieczenia chorobowego. Pilnuj, żeby składka była opłacona.
+            law: [DU/1999/636 art_29/par_1/pt_1]
+
+  - title: Pieniądze
+    steps:
+      - id: child_benefit
+        title: Złóż wniosek o 800+
+        text: >-
+          800 zł miesięcznie na dziecko, bez względu na dochód. Jeśli złożysz wniosek w ciągu 3 miesięcy,
+          dostaniesz pieniądze od dnia narodzin. Później tylko od miesiąca złożenia wniosku.
+        where: "ZUS, wyłącznie online: PUE ZUS, bank albo Emp@tia"
+        deadline: {months: 3, label: 3 miesiące od narodzin}
+        law:
+          - DU/2016/195 art_5/par_1
+          - DU/2016/195 art_13/par_2
+          - DU/2016/195 art_13/par_5
+          - DU/2016/195 art_18/par_2a
+        notes:
+          - when: {children_minor: {min: 1}}
+            text: 800+ na starsze dzieci nie obejmuje nowego dziecka. Na nie potrzebny jest osobny wniosek.
+
+      - id: birth_grant
+        title: Złóż wniosek o becikowe
+        when: {income: [under, unknown]}
+        text: >-
+          Jednorazowo 1000 zł, jeśli dochód na osobę w rodzinie nie przekracza 1922 zł, a mama była pod opieką
+          lekarza najpóźniej od 10. tygodnia ciąży.
+        where: Urząd gminy lub miasta
+        deadline: {months: 12, label: 12 miesięcy od narodzin}
+        law:
+          - DU/2003/2255 art_15b/par_1
+          - DU/2003/2255 art_15b/par_2
+          - DU/2003/2255 art_15b/par_3
+          - DU/2003/2255 art_15b/par_5
+
+      - id: parental_benefit
+        title: Złóż wniosek o 1000 zł miesięcznie
+        when: {parent: mother, not: {any: [{work: employee}, {sickness: paid}]}}
+        text: >-
+          Świadczenie rodzicielskie jest dla osób bez zasiłku macierzyńskiego: 1000 zł miesięcznie przez
+          52 tygodnie. Wniosek w ciągu 3 miesięcy daje wypłatę od miesiąca narodzin.
+        where: Urząd gminy lub miasta
+        deadline: {months: 3, label: 3 miesiące od narodzin}
+        law:
+          - DU/2003/2255 art_17c/par_1/pt_1
+          - DU/2003/2255 art_17c/par_3/pt_1
+          - DU/2003/2255 art_17c/par_5
+          - DU/2003/2255 art_17c/par_9
+          - DU/2003/2255 art_24/par_9
+        notes:
+          - when: {sickness: unknown}
+            text: Najpierw sprawdź w ZUS, czy masz ubezpieczenie chorobowe. Jeśli tak, należy Ci się zasiłek macierzyński, a nie to świadczenie.
+            law: [DU/1999/636 art_29/par_1/pt_1]
+
+      - id: tax_relief
+        title: Odlicz dziecko w PIT
+        text: >-
+          Ulga to 92,67 zł za każdy miesiąc na pierwsze i na drugie dziecko, 166,67 zł na trzecie i 225 zł na
+          każde kolejne. Odliczasz ją w rocznym zeznaniu, dzieląc między rodziców, jak chcecie.
+        where: Zeznanie roczne PIT
+        law: [DU/1991/350 art_27f/par_1, DU/1991/350 art_27f/par_2, DU/1991/350 art_27f/par_4]
+        notes:
+          - when: {children_count: {max: 0}, marital: married}
+            text: "Przy jednym dziecku jest limit: razem z mężem lub żoną możecie zarobić najwyżej 112 000 zł w roku."
+            law: [DU/1991/350 art_27f/par_2/pt_1]
+          - when: {children_count: {max: 0}, marital: [single, divorced, widowed]}
+            text: Przy jednym dziecku jest limit. Bez ślubu to 56 000 zł rocznie, a dla osoby samotnie wychowującej 112 000 zł.
+            law: [DU/1991/350 art_27f/par_2/pt_1]
+
+      - id: big_family_card
+        title: Wyrób Kartę Dużej Rodziny
+        when: {children_count: {min: 2}}
+        text: Masz teraz co najmniej troje dzieci, więc należy się Wam karta ze zniżkami, między innymi na pociągi i muzea.
+        where: Urząd gminy lub miasta, także online w Emp@tii
+        law: [DU/2014/1863 art_4/par_1, DU/2014/1863 art_9/par_1]
+
+      - id: zero_pit
+        title: Skorzystaj z zerowego PIT dla dużych rodzin
+        when: {children_count: {min: 3}}
+        text: >-
+          Przy co najmniej czworgu dzieci nie płacisz PIT od przychodów do 85 528 zł rocznie z pracy, zlecenia
+          i firmy. Zwolnienie ma każde z rodziców osobno.
+        where: Pracodawca (oświadczenie) albo zeznanie roczne
+        law: [DU/1991/350 art_21/par_1/pt_153]
+
+  - title: Urlopy
+    steps:
+      - id: maternity_leave
+        title: Zaplanuj urlop macierzyński i rodzicielski
+        when: {work: employee, parent: mother}
+        text: >-
+          Macierzyński trwa 20 tygodni (31 przy bliźniętach), rodzicielski do 41 tygodni dla Was razem. Z tego
+          9 tygodni może wykorzystać tylko drugie z rodziców.
+        where: Pracodawca
+        law: [DU/1974/141 art_180/par_1, DU/1974/141 art_182¹a/par_1, DU/1974/141 art_182¹a/par_4]
+        notes:
+          - text: Od ciąży do końca tych urlopów pracodawca nie może Cię zwolnić, poza wyjątkami takimi jak likwidacja firmy.
+            law: [DU/1974/141 art_177/par_1, DU/1974/141 art_177/par_4]
+
+      - id: paternity_leave
+        title: Weź urlop ojcowski
+        when: {work: employee, parent: father}
+        text: >-
+          Należą Ci się 2 tygodnie płatne w 100%, w całości albo w dwóch częściach po tygodniu. Wniosek składasz
+          najpóźniej 7 dni przed urlopem i pracodawca nie może odmówić.
+        where: Pracodawca
+        deadline: {months: 12, label: zanim dziecko skończy 12 miesięcy}
+        law:
+          - DU/1974/141 art_182³/par_1
+          - DU/1974/141 art_182³/par_1¹
+          - DU/1974/141 art_182³/par_2
+          - DU/1999/636 art_31/par_1
+
+      - id: father_parental_leave
+        title: Wykorzystaj swoje 9 tygodni rodzicielskiego
+        when: {work: employee, parent: father}
+        text: 9 tygodni urlopu rodzicielskiego jest tylko dla Ciebie. Jeśli ich nie weźmiesz, przepadną, bo nie można ich oddać mamie.
+        where: Pracodawca
+        law: [DU/1974/141 art_182¹a/par_4, DU/1999/636 art_31/par_2]
+
+  - title: Na później
+    steps:
+      - id: active_parent
+        title: Wybierz świadczenie „Aktywny rodzic”
+        text: >-
+          Od 12. do 36. miesiąca życia dziecka należy się 1500 zł miesięcznie, gdy rodzice pracują, albo 500 zł, gdy
+          jedno z Was zostaje w domu. Na dziecko w żłobku jest 1500 zł. W danym miesiącu dostaniesz tylko jedno z nich.
+        where: ZUS, online
+        deadline: {months: 12, label: "od miesiąca, w którym dziecko skończy rok", starts: true}
+        law:
+          - DU/2024/858 art_4
+          - DU/2024/858 art_11/par_1
+          - DU/2024/858 art_11/par_2
+          - DU/2024/858 art_15/par_1
+          - DU/2024/858 art_15/par_3
+          - DU/2024/858 art_19/par_2
+          - DU/2024/858 art_20/par_1
+          - DU/2024/858 art_27/par_2
+
+      - id: care_days
+        title: Pamiętaj o 2 dniach na dziecko
+        when: {work: employee}
+        text: >-
+          Co roku masz 2 dni albo 16 godzin płatnego wolnego na dziecko do 14 lat. Limit jest jeden bez względu na liczbę
+          dzieci i nie przechodzi na kolejny rok.
+        where: Pracodawca
+        law: [DU/1974/141 art_188]
+
+      - id: car_seat
+        title: Zamontuj fotelik przed pierwszą jazdą
+        when: {car: [own, leasing, company]}
+        text: Także drogę ze szpitala dziecko musi odbyć w foteliku dobranym do wagi i wzrostu.
+        law: [DU/1997/602 art_39/par_3]
+
+      - id: update_profile
+        title: Dopisz dziecko w „O mnie”
+        text: Kolejne listy będą wtedy uwzględniać, że masz o jedno dziecko więcej.
+        link: /me/children_count/

@@ -1,0 +1,17 @@
+{% comment %}One provision: its wording today, and what is about to change. Needs `b`.{% endcomment %}
+<div class="basis">
+  <p class="basis-head">{% if b.url %}<a href="{{ b.url }}">{{ b.citation }}</a>{% else %}{{ b.citation }}{% endif %}</p>
+  {% if b.lines %}
+    <blockquote class="wording">
+      {% for line in b.context %}<p class="context">{{ line.label }} {{ line.text }}</p>{% endfor %}
+      {% for line in b.lines %}<p style="--level: {{ line.level }}">{% if line.label %}<b>{{ line.label }}</b> {% endif %}{{ line.text }}</p>{% endfor %}
+    </blockquote>
+  {% elif b.missing %}<p class="muted">Tego przepisu już nie ma w ustawie.</p>
+  {% else %}<p class="muted">Treść nie jest jeszcze pobrana.</p>{% endif %}
+  {% for change in b.upcoming %}
+    <div class="change">
+      <p><strong>{% if change.already_in_force %}Od {{ change.in_force_from|date:"j E Y" }} obowiązuje nowe brzmienie{% elif change.in_force_from %}Od {{ change.in_force_from|date:"j E Y" }} będzie inaczej{% else %}Ten przepis zostanie zmieniony{% endif %}</strong>{% if change.amended_by %} <span class="muted">({{ change.amended_by }})</span>{% endif %}</p>
+      <blockquote class="wording">{% for line in change.lines %}<p>{{ line }}</p>{% endfor %}</blockquote>
+    </div>
+  {% endfor %}
+</div>

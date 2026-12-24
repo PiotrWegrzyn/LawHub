@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Co się u Ciebie dzieje?</h1>
+  <p>Wybierz sytuację, odpowiedz na kilka pytań i dostań listę: co zrobić, gdzie i do kiedy. Przy każdym kroku jest przepis, z którego wynika.</p>
+</section>
+
+{% if checklists %}
+<section>
+  <h2>Twoje listy</h2>
+  <ul class="my-lists">
+    {% for item in checklists %}
+      <li>
+        <a class="my-list" href="{{ item.checklist.get_absolute_url }}">
+          {% include "guides/_icon.html" with name=item.guide.icon %}
+          <span class="my-list-body">
+            <strong>{{ item.guide.title }}</strong>
+            <span class="muted">
+              {% if item.next_due %}Najbliższy termin: {{ item.next_due.due|date:"j E Y" }}, {{ item.next_due.step.title|lower }}
+              {% else %}Od {{ item.checklist.created_at|date:"j E Y" }}{% endif %}
+            </span>
+            {% if item.law_changed %}<span class="badge changed">zmienił się przepis</span>{% endif %}
+          </span>
+          <span class="count">{{ item.finished }}/{{ item.total }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section>
+  {% if checklists %}<h2>Nowa sytuacja</h2>{% endif %}
+  <div class="event-tiles">
+    {% for guide in guides %}
+      <a class="event-tile" href="{% url 'guides:start' guide.slug %}">
+        {% include "guides/_icon.html" with name=guide.icon %}
+        <span><strong>{{ guide.title }}</strong><span class="muted">{{ guide.lead }}</span></span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="two-links">
+  <a class="plain-tile" href="{% url 'guides:me' %}">{% include "guides/_icon.html" with name="person" %}<span><strong>O mnie</strong><span class="muted">Rodzina, praca, auto. Dzięki temu listy są dopasowane do Ciebie.</span></span></a>
+  <a class="plain-tile" href="{% url 'laws:acts' %}">{% include "guides/_icon.html" with name="law" %}<span><strong>Wszystkie ustawy</strong><span class="muted">Każda obowiązująca ustawa i każde rozporządzenie z Sejmu.</span></span></a>
+</section>
+{% endblock %}

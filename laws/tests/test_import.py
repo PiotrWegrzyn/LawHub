@@ -43,6 +43,16 @@ class ImportTests(TestCase):
         self.assertFalse(report.is_new_version)
         self.assertEqual(Act.objects.get().versions.count(), 1)
 
+    def test_going_back_to_an_earlier_wording_makes_it_current_again(self):
+        first = import_act_text(self.text, source="nalegalu", store=self.store).version
+        amended = copy.deepcopy(self.text)
+        {u.address: u for u, _ in amended.root.walk()}["art_4"].text = "Inna treść."
+        import_act_text(amended, source="nalegalu", store=self.store)
+        import_act_text(self.text, source="sejm", store=self.store)
+        act = Act.objects.get()
+        self.assertEqual((act.current_version, act.current_version.source), (first, "sejm"))
+        self.assertEqual(act.versions.filter(is_current=True).count(), 1)
+
     def test_new_version_reports_changed_provisions(self):
         import_act_text(self.text, source="nalegalu", store=self.store)
         amended = copy.deepcopy(self.text)

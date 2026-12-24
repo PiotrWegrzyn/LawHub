@@ -1,0 +1,341 @@
+slug: zmarla-bliska-osoba
+order: 4
+title: Zmarła bliska osoba
+lead: Krok po kroku, od pierwszych dni do spadku
+icon: candle
+calm: true
+intro: Przykro nam. Poprowadzimy Cię przez to po kolei. Najpierw to, co pilne, reszta może poczekać.
+
+questions:
+  - key: who
+    short: Kto
+    ask: Kim była dla Ciebie ta osoba?
+    options:
+      spouse: Mąż lub żona
+      parent: Mama lub tata
+      child: Dziecko
+      sibling: Brat lub siostra
+      grandparent: Babcia lub dziadek
+      other: Ktoś inny
+
+  - key: date
+    short: Dzień śmierci
+    ask: Kiedy to się stało?
+    hint: Od tego dnia policzymy terminy.
+    kind: date
+    optional: Wolę nie podawać
+
+  - key: income_source
+    short: Z czego się utrzymywała
+    ask: Z czego utrzymywała się ta osoba?
+    hint: Możesz zaznaczyć kilka odpowiedzi.
+    kind: multi
+    options:
+      pension: Emerytura lub renta
+      employee: Umowa o pracę
+      business: Własna firma
+      other: Inaczej albo nie wiem
+
+  - key: estate
+    short: Co zostawiła
+    ask: Co zostało po tej osobie?
+    hint: Zaznacz to, o czym wiesz. Resztę można dodać później.
+    kind: multi
+    options:
+      bank: Pieniądze w banku
+      home: Mieszkanie, dom lub ziemia
+      rented: Wynajmowane mieszkanie
+      car: Auto
+      debts: Długi lub kredyty
+      nothing: Nic większego albo nie wiem
+
+  - key: funeral
+    short: Pogrzeb
+    ask: Kto płaci za pogrzeb?
+    options:
+      me: {label: Ja, hint: także razem z innymi}
+      others: Ktoś inny
+
+  - profile: work
+  - profile: birth_year
+  - profile: children_count
+  - profile: children_years
+
+phases:
+  - title: Najbliższe dni
+    steps:
+      - id: death_card
+        title: Poproś lekarza o kartę zgonu
+        text: >-
+          W szpitalu wystawia ją lekarz na miejscu. W domu robi to lekarz, który leczył tę osobę, albo kierownik karetki,
+          jeśli śmierć nastąpiła podczas akcji ratunkowej. Bez karty nie da się załatwić dalszych spraw.
+        law: [DU/1959/62 art_11/par_1]
+
+      - id: death_certificate
+        title: Zgłoś zgon w urzędzie
+        text: >-
+          Weź kartę zgonu, dowód osobisty zmarłej osoby i swój. Urząd od razu wydaje akt zgonu. Przyda się w ZUS,
+          banku i u notariusza.
+        where: Urząd stanu cywilnego w miejscu śmierci
+        deadline: {days: 3, label: 3 dni od wystawienia karty zgonu}
+        law: [DU/2014/1741 art_93/par_1, DU/2014/1741 art_93/par_2, DU/2014/1741 art_92/par_1]
+
+      - id: funeral
+        title: Umów pogrzeb
+        text: >-
+          Pogrzeb może odbyć się najwcześniej dobę po śmierci. Jeśli ciało jest w domu, trzeba je przewieźć do chłodni
+          lub kaplicy w ciągu 72 godzin. Zwykle zajmuje się tym zakład pogrzebowy.
+        law: [DU/1959/62 art_9/par_1, DU/1959/62 art_9/par_2, DU/1959/62 art_10/par_1]
+
+      - id: days_off
+        title: Weź wolne w pracy
+        when: {work: employee}
+        text: Pracodawca musi dać Ci płatne wolne na czas pogrzebu. Nie zmniejsza ono urlopu.
+        where: Pracodawca
+        law: [DU/1996/281 par_15, DU/1996/281 par_16/par_1]
+        notes:
+          - when: {who: [spouse, parent, child]}
+            text: W Twojej sytuacji to 2 dni.
+          - when: {who: [sibling, grandparent]}
+            text: W Twojej sytuacji to 1 dzień.
+          - when: {who: other}
+            text: Jeden dzień należy się po teściach oraz po osobie, którą utrzymujesz lub się opiekujesz.
+
+  - title: Pieniądze dla rodziny
+    steps:
+      - id: funeral_grant
+        title: Złóż wniosek o zasiłek pogrzebowy
+        when: {funeral: me}
+        text: >-
+          ZUS wypłaca 7000 zł osobie, która zapłaciła za pogrzeb. Zachowaj rachunki. Jeśli płaci kilka osób, zasiłek
+          dzieli się między nie.
+        where: ZUS
+        deadline: {months: 12, label: 12 miesięcy od dnia śmierci}
+        law:
+          - DU/1998/1118 art_77/par_1
+          - DU/1998/1118 art_78/par_1
+          - DU/1998/1118 art_78/par_3
+          - DU/1998/1118 art_80/par_1
+          - DU/1998/1118 art_81/par_1
+        notes:
+          - when: {who: other}
+            text: Osoba spoza rodziny dostaje zwrot udokumentowanych kosztów, najwyżej do tej kwoty.
+            law: [DU/1998/1118 art_79/par_1]
+
+      - id: bank_funeral_costs
+        title: Poproś bank o zwrot kosztów pogrzebu
+        when: {funeral: me, estate: bank}
+        text: >-
+          Bank zmarłej osoby wypłaca z jej konta koszty pogrzebu na podstawie rachunków. Nie musisz czekać na sprawę
+          spadkową.
+        where: Bank zmarłej osoby
+        law: [DU/1997/939 art_55/par_1/pt_1]
+
+      - id: bank_instruction
+        title: Zapytaj o dyspozycję na wypadek śmierci
+        when: {estate: bank, who: [spouse, parent, child, sibling, grandparent]}
+        text: >-
+          Jeśli zmarła osoba wskazała w banku kogoś bliskiego, bank wypłaci mu te pieniądze od razu, poza spadkiem.
+        where: Bank zmarłej osoby
+        law: [DU/1997/939 art_56/par_1, DU/1997/939 art_56/par_5]
+
+      - id: spouse_pension
+        title: Sprawdź prawo do renty rodzinnej
+        when: {who: spouse}
+        text: >-
+          Należy się wdowom i wdowcom, którzy mają co najmniej 50 lat, nie są zdolni do pracy albo wychowują dzieci
+          uprawnione do renty. Jedna osoba dostaje 85% świadczenia zmarłego, dwie 90%, trzy i więcej 95%.
+        where: ZUS
+        law:
+          - DU/1998/1118 art_65/par_1
+          - DU/1998/1118 art_70/par_1
+          - DU/1998/1118 art_70/par_2
+          - DU/1998/1118 art_73/par_1
+        notes:
+          - when: {children_minor: {min: 1}}
+            text: Masz dzieci, które mogą dostać rentę do 16. roku życia, a w czasie nauki do 25. Wpisz je do tego samego wniosku.
+            law: [DU/1998/1118 art_68/par_1]
+          - when: {age: {min: 51}}
+            text: Masz ukończone 50 lat, więc warunek wieku jest spełniony.
+          - when: {age: {max: 49}, not: {children_minor: {min: 1}}}
+            text: >-
+              Jeśli nie spełniasz tych warunków i nie masz z czego żyć, należy Ci się renta okresowa na rok.
+            law: [DU/1998/1118 art_70/par_4, DU/1998/1118 art_70/par_5]
+
+      - id: widow_pension
+        title: Sprawdź rentę wdowią
+        when: {who: spouse, work: pension}
+        text: >-
+          Po osiągnięciu wieku emerytalnego możesz pobierać rentę rodzinną i do tego część swojej emerytury (albo
+          odwrotnie). Wybierasz korzystniejszy wariant. Łącznie nie więcej niż trzy najniższe emerytury.
+        where: ZUS
+        law:
+          - DU/1998/1118 art_95a/par_1
+          - DU/1998/1118 art_95a/par_2
+          - DU/1998/1118 art_95a/par_4
+
+      - id: child_pension
+        title: Sprawdź, czy należy Ci się renta po mamie lub tacie
+        when: {who: parent, age: {max: 25}}
+        text: Dostajesz ją do 16. roku życia, a jeśli się uczysz, do 25. urodzin lub do końca ostatniego roku studiów.
+        where: ZUS
+        law: [DU/1998/1118 art_65/par_1, DU/1998/1118 art_68/par_1, DU/1998/1118 art_68/par_2]
+
+      - id: unpaid_pension
+        title: Odbierz niewypłaconą emeryturę
+        when: {income_source: pension, who: [spouse, child, parent]}
+        text: >-
+          Jeśli zmarła osoba nie dostała jeszcze świadczenia, na przykład czekała na decyzję, ZUS wypłaci je najbliższym.
+        where: ZUS
+        deadline: {months: 12, label: 12 miesięcy od dnia śmierci}
+        law: [DU/1998/1118 art_136/par_1, DU/1998/1118 art_136/par_3]
+
+      - id: employer
+        title: Odezwij się do pracodawcy zmarłej osoby
+        when: {income_source: employee, who: [spouse, parent, child]}
+        text: >-
+          Rodzinie należy się odprawa pośmiertna: pensja za miesiąc, trzy lub sześć, zależnie od stażu. Pracodawca wypłaca
+          też zaległą pensję i pieniądze za niewykorzystany urlop. Jeśli uprawniona jest jedna osoba, dostaje połowę odprawy.
+        where: Pracodawca zmarłej osoby
+        law:
+          - DU/1974/141 art_93/par_1
+          - DU/1974/141 art_93/par_2
+          - DU/1974/141 art_93/par_4
+          - DU/1974/141 art_93/par_6
+          - DU/1974/141 art_63¹/par_2
+        notes:
+          - when: {who: [parent, child]}
+            text: Poza małżonkiem odprawę dostają tylko osoby, które spełniają warunki do renty rodzinnej.
+
+  - title: Firma i umowy
+    steps:
+      - id: succession
+        title: Zdecydujcie, co dalej z firmą
+        when: {income_source: business}
+        text: >-
+          Jeśli firma ma działać dalej, trzeba powołać zarządcę sukcesyjnego. Po dwóch miesiącach to prawo wygasa.
+          Potrzebna jest zgoda osób, do których należy ponad 85% firmy w spadku.
+        where: Notariusz
+        deadline: {months: 2, label: 2 miesiące od dnia śmierci}
+        law:
+          - DU/2018/1629 art_6/par_1
+          - DU/2018/1629 art_12/par_1
+          - DU/2018/1629 art_12/par_3
+          - DU/2018/1629 art_12/par_10
+
+      - id: tenancy
+        title: Przejmij umowę najmu
+        when: {estate: rented}
+        text: >-
+          Małżonek, dzieci i partner, którzy mieszkali z najemcą do jego śmierci, wstępują w umowę najmu z mocy prawa.
+          Zawiadom właściciela mieszkania.
+        where: Właściciel mieszkania
+        law: [DU/1964/93 art_691/par_1, DU/1964/93 art_691/par_2]
+
+  - title: Spadek
+    steps:
+      - id: accept_or_reject
+        title: Zdecyduj, czy przyjmujesz spadek
+        text: >-
+          Masz na to 6 miesięcy. Jeśli nic nie zrobisz, przyjmujesz spadek z ograniczoną odpowiedzialnością: za długi
+          odpowiadasz tylko do wartości tego, co dostajesz.
+        where: Notariusz albo sąd
+        deadline: {months: 6, label: "6 miesięcy od dnia, w którym wiesz o spadku"}
+        law:
+          - DU/1964/93 art_1012
+          - DU/1964/93 art_1015/par_1
+          - DU/1964/93 art_1015/par_2
+          - DU/1964/93 art_1018/par_3
+        notes:
+          - when: {estate: debts}
+            text: Są długi, więc najpierw ustal ich wysokość. Odrzucenia spadku nie da się cofnąć.
+            law: [DU/1964/93 art_1018/par_2]
+          - when: {who: spouse, children_minor: {min: 1}}
+            text: >-
+              Wasze dzieci dziedziczą razem z Tobą. Jeśli chcesz odrzucić spadek w imieniu niepełnoletniego dziecka,
+              potrzebujesz zgody sądu opiekuńczego.
+            law: [DU/1964/93 art_931/par_1, DU/1964/59 art_101/par_3]
+          - when: {who: [parent, sibling, grandparent, other], children_minor: {min: 1}}
+            text: >-
+              Masz niepełnoletnie dzieci. Jeśli odrzucisz spadek, w Twoje miejsce wejdą one i też muszą go odrzucić.
+              Zwykle wystarczy zgoda obojga rodziców, bez sądu.
+            law: [DU/1964/93 art_1020, DU/1964/59 art_101/par_4]
+          - when: {who: [parent, sibling, grandparent, other], children_count: {min: 1}, not: {children_minor: {min: 1}}}
+            text: Jeśli odrzucisz spadek, w Twoje miejsce wejdą Twoje dorosłe dzieci. Uprzedź je, bo muszą zdecydować same.
+            law: [DU/1964/93 art_1020]
+          - when: {who: [sibling, grandparent, other]}
+            text: Dziedziczysz tylko wtedy, gdy wskazuje Cię testament albo nie ma bliższych spadkobierców (dzieci, małżonka, rodziców).
+            law: [DU/1964/93 art_931/par_1, DU/1964/93 art_932/par_1]
+
+      - id: confirm_inheritance
+        title: Potwierdź, kto dziedziczy
+        text: >-
+          U notariusza załatwicie to na jednej wizycie, ale muszą przyjść wszyscy spadkobiercy. Jeśli się nie da albo jest
+          spór, zostaje sąd. Bez tego dokumentu nie sprzedasz mieszkania ani nie podejmiesz pieniędzy z banku.
+        where: Notariusz albo sąd rejonowy
+        law:
+          - DU/1964/93 art_1025/par_1
+          - DU/1964/93 art_1027
+          - DU/1991/91 art_95a
+          - DU/1991/91 art_95b
+
+      - id: find_accounts
+        title: Znajdź wszystkie konta zmarłej osoby
+        text: Z dokumentem o dziedziczeniu wejdź do dowolnego banku. Dostaniesz listę kont ze wszystkich banków i SKOK-ów.
+        where: Dowolny bank
+        law: [DU/1997/939 art_92ba/par_1]
+
+      - id: inheritance_tax
+        title: Zgłoś spadek, żeby nie płacić podatku
+        when: {who: [spouse, parent, child, sibling, grandparent]}
+        text: >-
+          Najbliższa rodzina nie płaci podatku od spadku, ale musi go zgłosić na druku SD-Z2. Po terminie zwolnienie
+          przepada. Nie musisz zgłaszać, jeśli dostajesz nie więcej niż 36 120 zł.
+        where: Urząd skarbowy
+        deadline: {label: 6 miesięcy od postanowienia sądu albo rejestracji aktu u notariusza}
+        law:
+          - DU/1983/207 art_4a/par_1
+          - DU/1983/207 art_4a/par_1a
+          - DU/1983/207 art_4a/par_3
+          - DU/1983/207 art_4a/par_4
+          - DU/1983/207 art_9/par_1
+
+      - id: inheritance_tax_others
+        title: Rozlicz podatek od spadku
+        when: {who: other}
+        text: >-
+          Zwolnienie jest tylko dla najbliższej rodziny. Pozostali składają zeznanie w ciągu miesiąca, jeśli dostają więcej niż
+          27 090 zł (dalsza rodzina) albo 5733 zł (inne osoby).
+        where: Urząd skarbowy
+        deadline: {label: miesiąc od postanowienia sądu albo rejestracji aktu u notariusza}
+        law: [DU/1983/207 art_17a/par_1, DU/1983/207 art_9/par_1, DU/1983/207 art_14/par_3]
+
+      - id: car
+        title: Przerejestruj odziedziczone auto
+        when: {estate: car}
+        text: Zrobisz to po potwierdzeniu dziedziczenia. Do tego czasu pilnuj, żeby auto miało ważne OC.
+        where: Wydział komunikacji urzędu miasta lub starostwa
+        cost: Spóźnienie to 500 zł kary
+        deadline: {label: 60 dni od potwierdzenia dziedziczenia}
+        law: [DU/1997/602 art_73aa/par_2, DU/1997/602 art_140mb/par_1, DU/2003/1152 art_31/par_1]
+
+      - id: joint_tax
+        title: Rozlicz PIT wspólnie za ten rok
+        when: {who: spouse}
+        text: Za rok, w którym zmarł mąż lub żona, nadal możesz złożyć wspólne zeznanie, jeśli mieliście wspólność majątkową.
+        where: Zeznanie roczne PIT
+        law: [DU/1991/350 art_6a/par_1]
+
+      - id: update_profile
+        title: Zmień stan cywilny w „O mnie”
+        when: {who: spouse}
+        text: Dzięki temu nie zapytamy Cię o to ponownie przy innych sprawach.
+        link: /me/marital/
+
+  - title: Tego nie musisz robić
+    steps:
+      - id: id_card
+        title: Unieważniać dowodu osobistego
+        todo: false
+        text: Dowód zmarłej osoby traci ważność sam, z dniem śmierci.
+        law: [DU/2010/1131 art_50/par_3/pt_2]

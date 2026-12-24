@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Stan przepisów – LawHub{% endblock %}
+{% block main_class %}reading{% endblock %}
+{% block content %}
+<h1>Stan przepisów</h1>
+<p>Kroki na listach opierają się na {{ total }} przepisach. Porównujemy ich dzisiejszą treść z tą, przy której krok był pisany.</p>
+{% if not_loaded %}<p class="alert">{% include "guides/_icon.html" with name="alert" %}<span>Brakuje treści aktów: {{ not_loaded|join:", " }}. Uruchom <code>python manage.py update_law</code>.</span></p>{% endif %}
+
+<h2>Do poprawy teraz</h2>
+{% for row in changed %}
+  <article class="review-row">
+    <h3>{{ row.step.title }} <span class="muted">{{ row.guide.title }}</span></h3>
+    {% for b in row.touched %}{% if b.changed or b.missing %}
+      <p><a href="{{ b.url }}">{{ b.citation }}</a> <span class="muted">sprawdzony {{ b.checked_on }}</span></p>
+      <div class="compare"><blockquote class="wording old"><p>{{ b.checked_text|linebreaksbr }}</p></blockquote><blockquote class="wording"><p>{{ b.text|default:"(przepis usunięty)"|linebreaksbr }}</p></blockquote></div>
+    {% endif %}{% endfor %}
+  </article>
+{% empty %}
+  <p class="muted">Wszystkie kroki zgadzają się z obowiązującym prawem.</p>
+{% endfor %}
+
+<h2>Zmiany, które już przyjęto</h2>
+{% for row in upcoming %}
+  <article class="review-row">
+    <h3>{{ row.step.title }} <span class="muted">{{ row.guide.title }}</span></h3>
+    {% for b in row.touched %}{% if b.upcoming %}{% include "guides/_basis.html" %}{% endif %}{% endfor %}
+  </article>
+{% empty %}
+  <p class="muted">Żaden z tych przepisów nie czeka na zmianę.</p>
+{% endfor %}
+{% endblock %}

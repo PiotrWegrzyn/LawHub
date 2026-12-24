@@ -29,7 +29,11 @@ class Jurisdiction(models.Model):
 
 
 class Act(models.Model):
-    """One legal act, independent of how many versions of its text exist."""
+    """One legal act, independent of how many versions of its text exist.
+
+    The catalogue has a row for every statute and regulation in force. Most have
+    no version yet: the text is fetched the first time somebody needs it.
+    """
 
     class ActType(models.TextChoices):
         STATUTE = "statute", "Ustawa"
@@ -52,7 +56,10 @@ class Act(models.Model):
     display_address = models.CharField(max_length=200, blank=True)
     source_url = models.URLField(max_length=500, blank=True)
     keywords = models.JSONField(default=list, blank=True)
-    repo_path = models.CharField(max_length=300, help_text="Directory of this act in the law git repository.")
+    repo_path = models.CharField(max_length=300, blank=True, help_text="Directory of this act in the law git repository.")
+    source_changed_at = models.CharField(
+        max_length=40, blank=True, help_text="When the source last touched this act, as the source writes it."
+    )
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["jurisdiction", "source_id"], name="unique_act_per_jurisdiction")]
@@ -81,6 +88,11 @@ class ActVersion(models.Model):
     git_commit = models.CharField(max_length=64, blank=True)
     is_current = models.BooleanField(default=True)
     imported_at = models.DateTimeField(auto_now_add=True)
+    source_changed_at = models.CharField(
+        max_length=40, blank=True, help_text="The act's source_changed_at when this text was fetched; differs once the text is stale."
+    )
+    # [{"address", "text", "in_force_from", "amended_by"}, ...] in document order
+    pending = models.JSONField(default=list, blank=True, help_text="Adopted changes to this text that are not in force yet.")
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["act", "content_hash"], name="unique_version_content")]

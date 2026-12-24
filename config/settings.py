@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "oauth2_provider",
     "laws",
+    "guides",
     "tags",
     "accounts",
     "connect",
@@ -115,8 +116,8 @@ STORAGES = {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "accounts:subscriptions"
-LOGOUT_REDIRECT_URL = "laws:home"
+LOGIN_REDIRECT_URL = "guides:home"
+LOGOUT_REDIRECT_URL = "guides:home"
 
 # OAuth for AI apps connecting over MCP (see connect/).
 OAUTH2_PROVIDER = {

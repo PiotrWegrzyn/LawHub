@@ -8,6 +8,9 @@ class Profile(models.Model):
     # can be recomputed when the questionnaire or tag rules change.
     answers = models.JSONField(default=dict, blank=True)
     city = models.CharField(max_length=100, blank=True)
+    # What the person told us about themselves for the life-event guides, keyed by
+    # question (guides/content/profile.yaml), e.g. {"marital": "married", "children_years": [2019]}.
+    facts = models.JSONField(default=dict, blank=True)
 
     def __str__(self):
         return f"Profil {self.user}"

@@ -94,8 +94,10 @@ for the public URL; the container answers both). The site is at
 
 ### 6. Load the law data
 
-*Actions → Import law data → Run workflow* (seed `pl_driving`). It fetches
-only the seeded acts from nalegalu and imports them into Neon.
+*Actions → Update law → Run workflow*. It loads the catalogue of acts in force and
+the texts the guides cite from the Sejm into Neon. Afterwards it runs every
+morning on its own, and fails (GitHub e-mails you) when a guide no longer
+matches the law.
 
 ### 7. Log in
 
@@ -127,5 +129,10 @@ setup steps for Claude and Claude Code.
 - Deploy: push to `main`.
 - Infra changes (env vars, allowlist, limits): edit `*.tf` / `terraform.tfvars`, run `terraform apply`.
 - Backups: *Database backup* workflow, daily at 02:17 UTC, artifacts kept 14 days.
-  Restore with `pg_restore --clean --no-owner -d "<direct Neon URL>" lawhub.dump`.
+  The repository is public and so are its artifacts, so dumps are encrypted with the
+  `BACKUP_PASSPHRASE` secret (Settings → Secrets → Actions, at least 20 characters);
+  without it the workflow refuses to run. Keep a copy of the passphrase elsewhere.
+  Restore:
+  `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in lawhub.dump.enc -out lawhub.dump`, then
+  `pg_restore --clean --no-owner -d "<direct Neon URL>" lawhub.dump`.
 - Kill switch tests: `cd infra/kill_switch && pip install -r requirements.txt pytest && python -m pytest`.

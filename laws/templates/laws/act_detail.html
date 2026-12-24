@@ -5,15 +5,18 @@
   <header>
     <p class="muted">{{ act.get_act_type_display }} · {{ act.display_address }} · {{ act.status }}</p>
     <h1>{{ act.title }}</h1>
-    {% if version %}<p class="muted">Wersja: {{ version.label }} · commit <code>{{ version.git_commit|slice:":10" }}</code></p>{% endif %}
+    <p class="muted">{{ version.label|capfirst }}{% if act.source_url %} · <a href="{{ act.source_url }}" rel="noopener" target="_blank">ISAP</a>{% endif %}</p>
     <ul class="chips">{% for tag in act_tags %}<li><a class="chip" href="{{ tag.get_absolute_url }}">{{ tag.name_pl }}</a></li>{% endfor %}</ul>
     {% if user.is_authenticated %}
       <form method="post" action="{% url 'accounts:follow_act' act.id %}">{% csrf_token %}<button>Obserwuj cały akt</button></form>
     {% endif %}
   </header>
 
-  {% for pt, tags in rows %}
-    {% with kind=pt.provision.kind %}
+  {% for row in rows %}
+    {% if row.tail %}
+      <p class="unit tail depth-{{ row.depth }}">{{ row.tail }}</p>
+    {% else %}
+    {% with pt=row.pt tags=row.tags kind=row.pt.provision.kind %}
     {% if kind == "act" %}
     {% elif kind == "article" %}
       <p class="unit article" id="{{ pt.provision.anchor }}"><a class="label" href="#{{ pt.provision.anchor }}">{{ pt.label }}</a> {{ pt.text }}{% include "laws/_unit_meta.html" %}</p>
@@ -22,8 +25,13 @@
     {% else %}
       <p class="unit depth-{{ pt.depth }}" id="{{ pt.provision.anchor }}"><a class="label" href="#{{ pt.provision.anchor }}">{{ pt.label }}</a> {{ pt.text }}{% include "laws/_unit_meta.html" %}</p>
     {% endif %}
-    {% if pt.tail %}<p class="unit tail depth-{{ pt.depth }}">{{ pt.tail }}</p>{% endif %}
     {% endwith %}
+    {% for change in row.changes %}{% include "laws/_pending_change.html" %}{% endfor %}
+    {% endif %}
   {% endfor %}
+  {% if added_later %}
+    <h2>Nowe przepisy, które dopiero dojdą</h2>
+    {% for change in added_later %}{% include "laws/_pending_change.html" %}{% endfor %}
+  {% endif %}
 </article>
 {% endblock %}

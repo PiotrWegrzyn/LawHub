@@ -44,7 +44,7 @@ def number_key(number: str | None, width: int) -> str:
     """Sortable form of a unit number: "81a" -> "0081a", "XI" -> "11", "10¹" -> "0010-1"."""
     if not number:
         return ""
-    if m := re.fullmatch(r"(\d+)([a-z]*)([⁰¹²³⁴⁵⁶⁷⁸⁹]*)", number):
+    if m := re.fullmatch(r"(\d+)([a-z]*)([⁰¹²³⁴⁵⁶⁷⁸⁹]*[a-z]*)", number):
         key = m.group(1).zfill(width) + m.group(2)
         return f"{key}-{m.group(3).translate(_SUPERSCRIPT)}" if m.group(3) else key
     if (m := re.fullmatch(r"([IVXLCDM]+)([a-z]*)", number)) and (value := roman_to_int(m.group(1))):

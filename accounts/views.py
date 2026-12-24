@@ -19,7 +19,7 @@ def signup(request):
         user = form.save()
         Profile.objects.create(user=user)
         login(request, user)
-        return redirect("accounts:questionnaire")
+        return redirect("guides:me")
     return render(request, "accounts/signup.html", {"form": form})
 
 

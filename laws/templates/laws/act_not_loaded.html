@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ act.title }} – LawHub{% endblock %}
+{% block main_class %}reading{% endblock %}
+{% block content %}
+<p class="muted">{{ act.get_act_type_display }} · {{ act.display_address }} · {{ act.status }}</p>
+<h1>{{ act.title }}</h1>
+<p>Nikt jeszcze nie otwierał tego aktu. Pobierzemy jego aktualną treść z Sejmu, trwa to kilka sekund.</p>
+<form method="post" action="{% url 'laws:load' act.jurisdiction.code act.source_id %}">{% csrf_token %}
+  <button class="big" onclick="this.textContent='Pobieram…'">Pobierz treść</button>
+</form>
+{% if act.source_url %}<p class="muted">Albo otwórz <a href="{{ act.source_url }}" rel="noopener" target="_blank">stronę aktu w ISAP</a>.</p>{% endif %}
+{% endblock %}

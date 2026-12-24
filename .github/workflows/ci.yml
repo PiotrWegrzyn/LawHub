@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: lawhub
           POSTGRES_PASSWORD: lawhub
@@ -19,13 +19,14 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      # Same database engine as production (Neon runs Postgres 17).
+      # Same database engine as production (Neon runs Postgres 18).
       DATABASE_URL: postgresql://lawhub:lawhub@localhost:5432/lawhub
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils
       - run: pip install -e ".[postgres]"
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test

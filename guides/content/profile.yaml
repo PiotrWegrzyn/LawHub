@@ -1,0 +1,80 @@
+# "O mnie": one tile per question, in this order. Every question can be skipped.
+# `short` is the name on the overview page. Only years of birth are stored.
+
+birth_year:
+  short: Rok urodzenia
+  ask: W którym roku się urodziłeś lub urodziłaś?
+  kind: year
+
+marital:
+  short: Stan cywilny
+  ask: Jaki masz stan cywilny?
+  options:
+    single: Kawaler lub panna
+    married: W małżeństwie
+    divorced: Po rozwodzie
+    widowed: Wdowiec lub wdowa
+
+children_count:
+  short: Dzieci
+  ask: Ile masz dzieci?
+  options:
+    0: Nie mam dzieci
+    1: Jedno
+    2: Dwoje
+    3: Troje
+    4: Czworo
+    5: Pięcioro lub więcej
+
+children_years:
+  short: Lata urodzenia dzieci
+  ask: W którym roku urodziły się dzieci?
+  hint: Po wieku poznajemy, co Ci się należy, na przykład 800+ albo wolne na dziecko do 14 lat.
+  kind: years
+  count: children_count
+  when: {children_count: {min: 1}}
+
+work:
+  short: Praca
+  ask: Z czego się utrzymujesz?
+  hint: Możesz zaznaczyć kilka odpowiedzi.
+  kind: multi
+  options:
+    employee: Umowa o pracę
+    contract: Umowa zlecenia
+    business: {label: Własna działalność, hint: także B2B}
+    farmer: Rolnictwo
+    student: Nauka lub studia
+    pension: Emerytura lub renta
+    none: Obecnie bez pracy
+
+occupation:
+  short: Zawód
+  ask: Jaki zawód wykonujesz?
+  hint: Na przykład nauczycielka, kierowca, programista.
+  kind: text
+  when: {work: [employee, contract, business, farmer]}
+
+car:
+  short: Auto
+  ask: Masz auto?
+  options:
+    none: Nie mam
+    own: Własne
+    leasing: W leasingu
+    company: Służbowe
+
+car_fuel:
+  short: Rodzaj auta
+  ask: Jaki to rodzaj auta?
+  when: {car: [own, leasing, company]}
+  options:
+    combustion: {label: Spalinowe, hint: "benzyna, diesel, gaz"}
+    hybrid: Hybryda
+    electric: Elektryczne
+
+city:
+  short: Miejscowość
+  ask: Gdzie mieszkasz?
+  hint: Wystarczy nazwa miasta lub gminy. Część zasad ustala samorząd, na przykład parkowanie i wjazd do centrum.
+  kind: text

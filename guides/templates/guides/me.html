@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}O mnie – LawHub{% endblock %}
+{% block main_class %}reading{% endblock %}
+{% block content %}
+<h1>O mnie</h1>
+<p>Im więcej wiemy, tym lepiej dopasujemy listy. Każde pytanie możesz pominąć, a z danych korzystają tylko Twoje listy.</p>
+{% if not any_answer %}<p><a class="button big" href="{% url 'guides:me_question' tiles.0.question.key %}?flow=all">Uzupełnij po kolei</a></p>{% endif %}
+<div class="tiles about">
+  {% for tile in tiles %}
+    <a class="tile{% if tile.answer %} chosen{% endif %}" href="{% url 'guides:me_question' tile.question.key %}">
+      <span><small>{{ tile.question.short }}</small>{{ tile.answer|default:"Dodaj" }}</span>
+    </a>
+  {% endfor %}
+</div>
+{% if any_answer %}
+<form method="post" action="{% url 'guides:me_clear' %}" class="delete">{% csrf_token %}<button class="link">Usuń wszystko, co o mnie wiecie</button></form>
+{% endif %}
+{% endblock %}

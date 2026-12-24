@@ -1,0 +1,4 @@
+<div class="change">
+  <p><strong>{% if change.in_force_from %}Od {{ change.in_force_from|date:"j E Y" }}{% else %}Przyjęta zmiana{% endif %}</strong> <span class="muted">{% if change.is_new %}nowy {% endif %}{{ change.citation }}{% if change.amended_by %} ({{ change.amended_by }}){% endif %}</span></p>
+  <blockquote class="wording"><p>{{ change.text|default:"Przepis zostanie uchylony." }}</p></blockquote>
+</div>

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from laws.domain.units import ActText
+from laws.domain.units import ActMetadata, ActText
 
 DEFAULT_RULES = Path(__file__).parent / "rules" / "pl_driving.yaml"
 
@@ -46,6 +46,14 @@ class TagRules:
             act_tags=data.get("acts", {}),
             questionnaire=questionnaire,
         )
+
+    @classmethod
+    def empty(cls) -> TagRules:
+        return cls(tags={}, patterns={}, act_tags={})
+
+    def covers(self, act: ActMetadata) -> bool:
+        """Whether these rules were written with this act in mind."""
+        return f"{act.jurisdiction}:{act.source_id}" in self.act_tags
 
     def tag(self, text: ActText) -> dict[str, set[str]]:
         """Return {address: {tag slugs}} for units that match directly.

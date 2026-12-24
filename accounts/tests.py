@@ -39,7 +39,7 @@ class QuestionnaireTests(TestCase):
 
     def test_pages_render(self):
         for url in [
-            reverse("laws:home"),
+            reverse("guides:home"),
             reverse("laws:act", args=["pl", "DU/2099/1"]),
             reverse("laws:search") + "?q=prędkość",
             reverse("tags:list"),

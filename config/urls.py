@@ -23,5 +23,6 @@ urlpatterns = [
     path("connect/", include("connect.urls")),
     path("o/", include(oauth_urlpatterns)),
     path(".well-known/oauth-authorization-server", authorization_server_metadata),
+    path("", include("guides.urls")),
     path("", include("laws.urls")),
 ]

@@ -133,7 +133,18 @@ class ActMetadata:
     keywords: list[str] = field(default_factory=list)
     source_url: str | None = None
     display_address: str | None = None  # "Dz.U. 1997 nr 98 poz. 602"
+    source_changed_at: str | None = None  # when the source last touched the act; tells us what to re-import
     raw: dict = field(default_factory=dict)
+
+
+@dataclass
+class PendingChange:
+    """An adopted amendment to one provision that is not in force yet."""
+
+    address: str
+    text: str  # wording once it is in force; empty when the provision is repealed
+    in_force_from: str | None = None  # ISO date
+    amended_by: str | None = None  # source id of the amending act
 
 
 @dataclass
@@ -145,3 +156,5 @@ class ActText:
     version_date: str  # date the wording is valid from / was published (ISO)
     version_label: str  # "tekst jednolity Dz.U. 2024 poz. 1251"
     root: Unit
+    # Adopted changes that aren't in force yet; None when the source doesn't list them.
+    pending: list[PendingChange] | None = None

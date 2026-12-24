@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Ustawy i rozporządzenia – LawHub{% endblock %}
+{% block content %}
+<h1>Ustawy i rozporządzenia</h1>
+<p>Katalog obejmuje {{ total }} obowiązujących aktów z Dziennika Ustaw. Treść pobieramy z Sejmu, gdy ktoś pierwszy raz otworzy akt.</p>
+<form class="act-search">
+  <input type="search" name="q" value="{{ query }}" placeholder="Tytuł, na przykład: prawo budowlane, najem, kodeks karny" aria-label="Szukaj aktu po tytule">
+  <button>Szukaj</button>
+</form>
+
+{% if query %}
+  <h2>Wyniki dla „{{ query }}”</h2>
+  <ul class="acts">
+    {% for act in found %}<li>{% include "laws/_act_link.html" %}</li>
+    {% empty %}<li class="muted">Nic nie pasuje. Spróbuj użyć mniejszej liczby słów.</li>{% endfor %}
+  </ul>
+{% else %}
+  {% if categories %}
+  <h2>Tematy</h2>
+  <div class="cards">
+    {% for cat in categories %}
+      <div class="card">
+        <h3><a href="{{ cat.get_absolute_url }}">{{ cat.name_pl }}</a></h3>
+        <ul class="chips">{% for child in cat.children.all %}<li><a class="chip" href="{{ child.get_absolute_url }}">{{ child.name_pl }}</a></li>{% endfor %}</ul>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <h2>Już pobrane</h2>
+  <ul class="acts">{% for act in loaded %}<li>{% include "laws/_act_link.html" %}</li>{% empty %}<li class="muted">Jeszcze nic.</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

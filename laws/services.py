@@ -9,15 +9,18 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass, field
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass, field
 from datetime import date
+from itertools import batched
 
 from django.conf import settings
 from django.db import transaction
 
-from laws.domain.units import ActText
+from laws.domain.units import ActMetadata, ActText
 from laws.gitstore import GitStore
 from laws.models import Act, ActVersion, Jurisdiction, Provision, ProvisionText
+from laws.sources import sejm_api
 from tags.models import ProvisionTag, Tag
 from tags.tagger import TagRules
 
@@ -37,6 +40,37 @@ class ChangeReport:
     modified: list[str] = field(default_factory=list)
 
 
+def sync_catalogue(items: Iterable[ActMetadata]) -> int:
+    """Create or update an Act row for every item; texts are left alone."""
+    jurisdictions = {}
+    count = 0
+    for batch in batched(items, 500):
+        rows = []
+        for meta in batch:
+            if meta.jurisdiction not in jurisdictions:
+                jurisdictions[meta.jurisdiction] = _jurisdiction(meta.jurisdiction)
+            rows.append(Act(jurisdiction=jurisdictions[meta.jurisdiction], source_id=meta.source_id, **_act_fields(meta)))
+        Act.objects.bulk_create(
+            rows,
+            update_conflicts=True,
+            unique_fields=["jurisdiction", "source_id"],
+            update_fields=list(_act_fields(batch[0])),
+        )
+        count += len(rows)
+    return count
+
+
+def load_act(source_id: str) -> ChangeReport:
+    """Fetch an act's current official text from the Sejm and import it."""
+    return import_official_text(sejm_api.load_act(source_id))
+
+
+def import_official_text(text: ActText) -> ChangeReport:
+    rules = TagRules.load()
+    # The tag rules are written for road traffic law; elsewhere they would misfire.
+    return import_act_text(text, source=sejm_api.SOURCE_NAME, rules=rules if rules.covers(text.act) else TagRules.empty())
+
+
 def import_act_text(text: ActText, *, source: str, store: GitStore | None = None, rules: TagRules | None = None) -> ChangeReport:
     store = store or GitStore(settings.LAWHUB_LAW_REPO)
     units = list(text.root.walk())
@@ -45,16 +79,23 @@ def import_act_text(text: ActText, *, source: str, store: GitStore | None = None
     ).hexdigest()
 
     with transaction.atomic():
-        jurisdiction, _ = Jurisdiction.objects.get_or_create(
-            code=text.act.jurisdiction, defaults={"name": JURISDICTION_NAMES.get(text.act.jurisdiction, text.act.jurisdiction)}
-        )
         act, _ = Act.objects.update_or_create(
-            jurisdiction=jurisdiction,
+            jurisdiction=_jurisdiction(text.act.jurisdiction),
             source_id=text.act.source_id,
-            defaults=_act_fields(text),
+            defaults={**_act_fields(text.act), "repo_path": GitStore.act_path(text)},
         )
         existing = act.versions.filter(content_hash=content_hash).first()
         if existing:
+            # Known wording, but the source may have announced new changes to it,
+            # or gone back to it after another version.
+            act.versions.exclude(pk=existing.pk).update(is_current=False)
+            existing.is_current = True
+            existing.source = source
+            existing.label = text.version_label
+            existing.source_changed_at = text.act.source_changed_at or ""
+            existing.pending = [asdict(change) for change in text.pending or []]
+            existing.save(update_fields=["is_current", "source", "label", "source_changed_at", "pending"])
+            _flag_pending(existing, text)
             return ChangeReport(act, existing, is_new_version=False)
 
         previous = act.versions.filter(is_current=True).first()
@@ -69,6 +110,8 @@ def import_act_text(text: ActText, *, source: str, store: GitStore | None = None
             content_hash=content_hash,
             git_commit=commit.sha,
             is_current=True,
+            source_changed_at=text.act.source_changed_at or "",
+            pending=[asdict(change) for change in text.pending or []],
         )
 
         provisions = {p.address: p for p in act.provisions.all()}
@@ -97,12 +140,12 @@ def import_act_text(text: ActText, *, source: str, store: GitStore | None = None
                     text=unit.text,
                     tail=unit.tail,
                     content_hash=unit.content_hash(),
-                    has_pending_change=bool(_PENDING.search(f"{unit.heading or ''} {unit.text} {unit.tail}")),
                 )
                 for ordinal, (unit, depth) in enumerate(units)
             ],
             batch_size=1000,
         )
+        _flag_pending(version, text)
 
         apply_rule_tags(text, provisions, rules or TagRules.load())
 
@@ -116,8 +159,28 @@ def import_act_text(text: ActText, *, source: str, store: GitStore | None = None
         return report
 
 
-def _act_fields(text: ActText) -> dict:
-    meta = text.act
+def _flag_pending(version: ActVersion, text: ActText) -> None:
+    """Mark the provisions a pending change touches; a new one marks the unit it is added to."""
+    addresses = {unit.address for unit, _ in text.root.walk()}
+    if text.pending is None:  # raw nalegalu text carries the markers inline
+        touched = {u.address for u, _ in text.root.walk() if _PENDING.search(f"{u.heading or ''} {u.text} {u.tail}")}
+    else:
+        touched = set()
+        for change in text.pending:
+            address = change.address
+            while address and address not in addresses:
+                address = address.rpartition("/")[0]
+            touched.add(address)
+        touched.discard("")
+    version.provision_texts.filter(has_pending_change=True).exclude(provision__address__in=touched).update(has_pending_change=False)
+    version.provision_texts.filter(provision__address__in=touched).update(has_pending_change=True)
+
+
+def _jurisdiction(code: str) -> Jurisdiction:
+    return Jurisdiction.objects.get_or_create(code=code, defaults={"name": JURISDICTION_NAMES.get(code, code)})[0]
+
+
+def _act_fields(meta: ActMetadata) -> dict:
     return {
         "title": meta.title,
         "native_type": meta.native_type,
@@ -128,7 +191,7 @@ def _act_fields(text: ActText) -> dict:
         "display_address": meta.display_address or "",
         "source_url": meta.source_url or "",
         "keywords": meta.keywords,
-        "repo_path": GitStore.act_path(text),
+        "source_changed_at": meta.source_changed_at or "",
     }
 
 

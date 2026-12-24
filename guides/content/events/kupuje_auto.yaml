@@ -1,0 +1,344 @@
+# Format and conditions: see guides/content/__init__.py
+slug: kupuje-auto
+order: 1
+title: Kupuję auto
+lead: Podatek, rejestracja, OC i to, czego nie trzeba robić
+icon: car
+intro: Powiemy, co zapłacić, gdzie pójść i do kiedy. Kilka krótkich pytań.
+
+questions:
+  - key: seller
+    short: Od kogo
+    ask: Od kogo kupujesz?
+    options:
+      private: {label: Od osoby prywatnej, hint: umowa kupna-sprzedaży}
+      company: {label: Od firmy, hint: "salon, komis, faktura"}
+      leasing: {label: Biorę w leasing, hint: albo w najem długoterminowy}
+
+  - key: origin
+    short: Skąd auto
+    ask: Gdzie auto jest teraz zarejestrowane?
+    when: {seller: [private, company]}
+    options:
+      poland: W Polsce
+      new: {label: Nigdzie, hint: jest nowe}
+      eu: W innym kraju Unii
+
+  - key: value
+    short: Wartość
+    ask: Ile auto jest warte?
+    hint: Liczy się wartość rynkowa, nie kwota z umowy.
+    when: {seller: private, origin: [poland, new]}
+    options:
+      over: Więcej niż 3000 zł
+      under: Do 3000 zł
+
+  - key: fuel
+    short: Rodzaj
+    ask: Jaki to rodzaj auta?
+    options:
+      combustion: {label: Spalinowe, hint: "benzyna, diesel, gaz"}
+      hybrid: Hybryda
+      plugin: {label: Hybryda plug-in, hint: ładowana z gniazdka}
+      electric: Elektryczne
+
+  - profile: work
+  - key: use
+    short: Do czego
+    ask: Auto będzie w firmie czy prywatne?
+    when: {work: business}
+    options:
+      business: W firmie
+      private: Prywatne
+
+  - profile: car
+    ask: Masz teraz auto?
+  - key: old_car
+    short: Obecne auto
+    ask: Co zrobisz z obecnym autem?
+    when: {car: own}
+    options:
+      sell: Sprzedaję
+      keep: Zostaje
+
+  - profile: marital
+  - profile: children_count
+  - profile: children_years
+  - profile: city
+
+  - key: date
+    short: Dzień zakupu
+    ask: Kiedy kupujesz?
+    hint: Od tego dnia policzymy terminy. Jeśli auto jest już kupione, podaj datę z umowy.
+    kind: date
+    optional: Jeszcze nie wiem
+
+phases:
+  - title: Zanim podpiszesz
+    steps:
+      - id: history
+        title: Sprawdź historię auta
+        when: {seller: [private, company], origin: [poland, eu], not: {event_passed: true}}
+        text: >-
+          Rządowa strona pokaże badania techniczne, odczyty licznika i to, czy auto ma OC.
+          Potrzebujesz numeru rejestracyjnego, numeru VIN i daty pierwszej rejestracji.
+        where: historiapojazdu.gov.pl
+        law: [DU/1997/602 art_80a/par_1]
+        notes:
+          - when: {origin: eu}
+            text: O autach z zagranicy ta strona wie mniej. Poproś sprzedającego o książkę serwisową i dokument ostatniego badania.
+
+      - id: papers
+        title: Weź komplet dokumentów
+        when: {seller: [private, company]}
+        text: >-
+          Umowa albo faktura to Twój dowód własności, bez niej nie zarejestrujesz auta. Weź też
+          dowód rejestracyjny i potwierdzenie OC.
+        law: [DU/1997/602 art_72/par_1/pt_1, DU/1997/602 art_72/par_1/pt_5, DU/2003/1152 art_32/par_1]
+        notes:
+          - when: {origin: eu}
+            text: Zagraniczny dowód rejestracyjny z ważnym badaniem technicznym wystarczy. Jeśli badanie wygasło, zrób je w Polsce przed rejestracją.
+            law: [DU/1997/602 art_72/par_1/pt_4]
+          - when: {origin: new}
+            text: Do nowego auta potrzebujesz jeszcze świadectwa zgodności. Wydaje je sprzedawca.
+            law: [DU/1997/602 art_72/par_1/pt_3]
+          - when: {marital: married}
+            text: >-
+              Jesteś w małżeństwie, więc auto kupione ze wspólnych pieniędzy należy do Was obojga,
+              nawet jeśli na umowie jest jedno nazwisko. Inaczej jest tylko przy rozdzielności majątkowej.
+            law: [DU/1964/59 art_31/par_1]
+
+      - id: lease_contract
+        title: Przeczytaj umowę leasingu
+        when: {seller: leasing}
+        text: >-
+          Właścicielem auta jest firma leasingowa, Ty go używasz i płacisz raty. Sprawdź, kto płaci za
+          OC i AC, co się dzieje po szkodzie całkowitej i ile kosztuje wykup na koniec.
+        law: [DU/1964/93 art_709¹, DU/1964/93 art_709⁶]
+
+      - id: clean_zone
+        title: Sprawdź, czy wjedziesz do centrum
+        when: {not: {fuel: electric}}
+        text: >-
+          Gmina może zamknąć część miasta dla starszych aut (strefa czystego transportu). Zanim kupisz,
+          porównaj rok produkcji i normę Euro auta z zasadami w miastach, do których jeździsz.
+        law: [DU/2018/317 art_39/par_1, DU/2018/317 art_39/par_4]
+        notes:
+          - when: {city: [kraków, krakow]}
+            text: >-
+              Kraków ma taką strefę od 1 stycznia 2026 r. (uchwała nr XXXII/619/25). Miasto przygotowało
+              zmiany zasad i opłat, więc sprawdź aktualną wersję tuż przed zakupem.
+            link: https://www.bip.krakow.pl/?news_id=267451
+
+  - title: Po zakupie
+    steps:
+      - id: pcc
+        title: Zapłać podatek PCC
+        when: {value: over}
+        text: >-
+          Płaci go kupujący: 2% wartości rynkowej auta. Składasz deklarację PCC-3 i robisz przelew.
+          Zaniżanie ceny w umowie nic nie daje, bo urząd patrzy na wartość rynkową.
+        where: Twój urząd skarbowy, także online na podatki.gov.pl
+        cost: 2% wartości auta
+        deadline: {days: 14, label: 14 dni od umowy}
+        law:
+          - DU/2000/959 art_4/pt_1
+          - DU/2000/959 art_6/par_1/pt_1
+          - DU/2000/959 art_7/par_1/pt_1/lit_a
+          - DU/2000/959 art_10/par_1
+
+      - id: excise
+        title: Zapłać akcyzę
+        when: {seller: [private, company], origin: eu, fuel: combustion}
+        text: >-
+          Za auto przywiezione z Unii płacisz akcyzę przed rejestracją. Na deklarację masz 14 dni, na
+          przelew 30 dni od przywiezienia auta do Polski.
+        where: Urząd skarbowy, deklaracja AKC-U/S online w systemie PUESC
+        cost: "3,1% wartości auta, a przy silniku powyżej 2000 cm³ 18,6%"
+        deadline: {days: 14, label: "14 dni na deklarację, licząc od przywiezienia auta"}
+        law:
+          - DU/2009/11 art_100/par_1/pt_2
+          - DU/2009/11 art_105
+          - DU/2009/11 art_106/par_2
+          - DU/2009/11 art_106/par_3
+
+      - id: excise_hybrid
+        title: Zapłać akcyzę
+        when: {seller: [private, company], origin: eu, fuel: hybrid}
+        text: >-
+          Za hybrydę przywiezioną z Unii płacisz akcyzę przed rejestracją, ale według niższej stawki. Na deklarację
+          masz 14 dni, na przelew 30 dni od przywiezienia auta do Polski.
+        where: Urząd skarbowy, deklaracja AKC-U/S online w systemie PUESC
+        cost: "1,55% wartości auta, 9,3% przy silniku powyżej 2000 cm³, a powyżej 3500 cm³ 18,6%"
+        deadline: {days: 14, label: "14 dni na deklarację, licząc od przywiezienia auta"}
+        law:
+          - DU/2009/11 art_100/par_1/pt_2
+          - DU/2009/11 art_105
+          - DU/2009/11 art_106/par_2
+          - DU/2009/11 art_106/par_3
+
+      - id: excise_exempt
+        title: Odbierz zwolnienie z akcyzy
+        when: {seller: [private, company], origin: eu, fuel: [electric, plugin]}
+        text: >-
+          Auta elektryczne nie płacą akcyzy, a hybrydy plug-in do 2000 cm³ są zwolnione do końca 2029 r.
+          Urząd skarbowy wydaje na wniosek zaświadczenie, które dołączysz do rejestracji.
+        where: Urząd skarbowy
+        law: [DU/2009/11 art_109a, DU/2009/11 art_163a, DU/1997/602 art_72/par_1/pt_6a]
+        notes:
+          - when: {fuel: plugin}
+            text: Plug-in z silnikiem powyżej 2000 cm³ zwolnienia nie ma. Wtedy na deklarację masz 14 dni, a na zapłatę 30 dni.
+            law: [DU/2009/11 art_106/par_2, DU/2009/11 art_106/par_3]
+
+      - id: vat_nearly_new
+        title: Zapłać VAT, jeśli auto jest prawie nowe
+        when: {seller: [private, company], origin: eu}
+        text: >-
+          Auto z Unii, które ma najwyżej 6 miesięcy albo najwyżej 6000 km przebiegu, jest dla VAT nowe.
+          Wtedy VAT płacisz w Polsce, także jako osoba prywatna. Starszego auta to nie dotyczy.
+        where: Urząd skarbowy
+        deadline: {days: 14, label: 14 dni od przywiezienia auta}
+        law: [DU/2004/535 art_2/pt_10/lit_a, DU/2004/535 art_99/par_10, DU/2004/535 art_103/par_3]
+        notes:
+          - when: {use: business}
+            text: >-
+              Kupujesz na firmę. Jeśli płacisz VAT, 14 dni obowiązuje tylko do końca 2026 r. Od 2027 r. rozliczysz to w
+              zwykłej deklaracji VAT.
+            law: [DU/2004/535 art_103/par_4]
+
+      - id: insurance_taken_over
+        title: Zdecyduj, co z OC sprzedającego
+        when: {seller: private, origin: poland}
+        text: >-
+          Jego umowa OC przechodzi na Ciebie. Możesz jeździć na niej do końca albo wypowiedzieć ją na
+          piśmie i kupić własną. Nie przedłuży się sama, więc zapisz datę końca.
+        law: [DU/2003/1152 art_31/par_1, DU/2003/1152 art_31/par_2]
+        notes:
+          - text: Ubezpieczyciel może przeliczyć składkę pod Ciebie. Porównaj ceny, zanim zdecydujesz.
+
+      - id: insurance_new
+        title: Kup OC
+        when: {seller: [private, company], not: {seller: private, origin: poland}}
+        text: >-
+          Ubezpieczenie musi działać najpóźniej w dniu rejestracji, a jeśli wcześniej wyjeżdżasz na drogę,
+          to już wtedy. Kara za brak OC dłużej niż 14 dni to dwie płace minimalne.
+        deadline: {label: najpóźniej w dniu rejestracji}
+        law: [DU/2003/1152 art_29/par_1/pt_1, DU/2003/1152 art_88/par_2/pt_1, DU/2003/1152 art_88/par_3]
+        notes:
+          - when: {seller: company, origin: poland}
+            text: Zapytaj, czy auto ma jeszcze OC po poprzednim właścicielu. Jeśli tak, przechodzi ono na Ciebie.
+            law: [DU/2003/1152 art_31/par_1]
+
+      - id: register
+        title: Zarejestruj auto
+        when: {seller: [private, company]}
+        text: >-
+          Składasz wniosek z dowodem własności i dowodem rejestracyjnym. Jeśli auto miało polskie tablice,
+          możesz je zostawić.
+        where: Wydział komunikacji urzędu miasta lub starostwa, właściwy dla Twojego adresu
+        cost: Opłata za dowód i tablice. Spóźnienie to 500 zł kary
+        deadline: {days: 30, label: 30 dni od zakupu}
+        law:
+          - DU/1997/602 art_73aa/par_1
+          - DU/1997/602 art_73/par_1
+          - DU/1997/602 art_73/par_1a
+          - DU/1997/602 art_140mb/par_1
+        notes:
+          - when: {origin: eu}
+            text: Przy aucie z Unii 30 dni liczy się od przywiezienia go do Polski. Dołącz potwierdzenie akcyzy albo zwolnienia.
+            law: [DU/1997/602 art_72/par_1/pt_6a]
+
+      - id: old_car
+        title: Zgłoś sprzedaż starego auta
+        when: {old_car: sell}
+        text: >-
+          Dwa zgłoszenia: do ubezpieczyciela (14 dni) i do wydziału komunikacji (30 dni). Kupującemu
+          oddaj potwierdzenie OC. Bez zgłoszenia pytania o mandaty i składki dalej trafiają do Ciebie.
+        where: Ubezpieczyciel oraz urząd miasta lub starostwo
+        deadline: {label: 14 i 30 dni od sprzedaży starego auta}
+        law: [DU/2003/1152 art_32/par_1, DU/1997/602 art_78/par_2/pt_1]
+
+      - id: company_costs
+        title: Ustal, ile odliczysz w firmie
+        when: {use: business}
+        text: >-
+          W koszty wliczysz auto tylko do limitu ceny: 225 000 zł dla elektrycznego, 150 000 zł przy emisji
+          CO₂ poniżej 50 g/km, 100 000 zł dla pozostałych. Jeśli jeździsz też prywatnie, 25% wydatków na
+          paliwo i serwis nie jest kosztem.
+        where: Księgowość
+        law: [DU/1991/350 art_23/par_1/pt_4, DU/1991/350 art_23/par_1/pt_46a]
+        notes:
+          - when: {seller: leasing}
+            text: Ten sam limit obejmuje raty leasingu. Przy droższym aucie odliczasz tylko część każdej raty.
+            law: [DU/1991/350 art_23/par_1/pt_47a]
+
+  - title: Na później
+    steps:
+      - id: inspection
+        title: Pilnuj badania technicznego
+        text: >-
+          Nowe auto: pierwsze badanie przed upływem 3 lat od rejestracji, drugie przed upływem 5 lat, potem
+          co roku. W używanym termin jest wpisany w dowodzie rejestracyjnym.
+        where: Stacja kontroli pojazdów
+        law: [DU/1997/602 art_81/par_6]
+
+      - id: insurance_renewal
+        title: Pamiętaj o odnowieniu OC
+        when: {seller: [private, company]}
+        text: >-
+          Twoja umowa OC przedłuża się sama na kolejny rok, chyba że wypowiesz ją najpóźniej dzień przed końcem.
+        law: [DU/2003/1152 art_28/par_1]
+        notes:
+          - when: {seller: private, origin: poland}
+            text: Umowa przejęta od sprzedającego nie przedłuża się sama. Gdy się skończy, musisz kupić nową.
+            law: [DU/2003/1152 art_31/par_1]
+
+      - id: child_seat
+        title: Zamontuj fotelik
+        when: {youngest_child: {max: 12}}
+        text: Dziecko poniżej 150 cm wzrostu jeździ w foteliku lub na podstawce, dobranych do wagi i wzrostu.
+        law: [DU/1997/602 art_39/par_3]
+
+      - id: update_profile
+        title: Zmień auto w „O mnie”
+        text: Kolejne listy będą wtedy uwzględniać, jakie masz auto.
+        link: /me/car/
+
+      - id: electric_perks
+        title: Korzystaj z przywilejów elektryka
+        when: {fuel: electric}
+        todo: false
+        text: >-
+          W strefach płatnego parkowania na drogach publicznych nie płacisz, wjeżdżasz do stref czystego
+          transportu, a do 1 stycznia 2028 r. możesz jeździć buspasami.
+        law: [DU/1985/60 art_13/par_3/pt_1/lit_e, DU/2018/317 art_39/par_1, DU/1997/602 art_148a/par_1]
+
+  - title: Tego nie musisz robić
+    steps:
+      - id: no_pcc_company
+        title: Płacić PCC
+        when: {seller: company}
+        todo: false
+        text: Kupujesz od firmy, a taka sprzedaż jest objęta VAT albo z niego zwolniona. Podatku PCC wtedy nie ma.
+        law: [DU/2000/959 art_2/pt_4]
+
+      - id: no_pcc_cheap
+        title: Płacić PCC
+        when: {value: under}
+        todo: false
+        text: Auto warte do 3000 zł jest zwolnione z PCC.
+        law: [DU/2000/959 art_9/pt_6]
+
+      - id: no_pcc_abroad
+        title: Płacić PCC, jeśli umowę podpisano za granicą
+        when: {seller: private, origin: eu}
+        todo: false
+        text: Podatek pojawia się dopiero wtedy, gdy umowę podpisujesz w Polsce. Wtedy to 2% i 14 dni.
+        law: [DU/2000/959 art_1/par_4]
+
+      - id: no_registration_leasing
+        title: Rejestrować auta ani płacić PCC
+        when: {seller: leasing}
+        todo: false
+        text: Auto rejestruje właściciel, czyli firma leasingowa. PCC też Cię nie dotyczy, bo nie kupujesz auta.
+        law: [DU/1997/602 art_73/par_1, DU/2000/959 art_1/par_1/pt_1]

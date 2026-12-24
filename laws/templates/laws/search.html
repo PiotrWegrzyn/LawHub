@@ -3,6 +3,11 @@
 {% block content %}
 <h1>Wyniki dla „{{ query }}”</h1>
 {% if query|length < 3 %}<p class="muted">Wpisz co najmniej 3 znaki.</p>{% endif %}
+{% if titles %}
+<h2>Akty o tym tytule</h2>
+<ul class="acts">{% for act in titles %}<li>{% include "laws/_act_link.html" %}</li>{% endfor %}</ul>
+<h2>W treści przepisów</h2>
+{% endif %}
 <ul class="results">
   {% for pt in results %}
     <li>
@@ -10,7 +15,7 @@
       <p>{{ pt.label }} {{ pt.text|truncatechars:300 }}</p>
     </li>
   {% empty %}
-    {% if query|length >= 3 %}<p class="muted">Brak wyników.</p>{% endif %}
+    {% if query|length >= 3 %}<p class="muted">W pobranych aktach nic nie ma. Poszukaj aktu po tytule i otwórz go, a jego treść też będzie przeszukiwana.</p>{% endif %}
   {% endfor %}
 </ul>
 {% if results|length == limit %}<p class="muted">Pokazano pierwsze {{ limit }} wyników.</p>{% endif %}

@@ -28,22 +28,28 @@ from mcp.types import ToolAnnotations
 from oauth2_provider.models import get_access_token_model
 
 from accounts.models import Subscription
+from laws.catalogue import find_acts
 from laws.models import Act, ActVersion, Provision, ProvisionText
+from laws.services import load_act
+from laws.sources.sejm_api import TextUnavailable
 from tags.models import ProvisionTag, Tag
 
 SCOPE = "lawhub"
 MAX_RESULTS = 25
 
 INSTRUCTIONS = """\
-LawHub keeps Polish law (driving law in this beta) split into provisions, each
-tagged with topics. Users follow topics to be notified when the law on them
-changes.
+LawHub gives access to every Polish statute and regulation in force, split into
+provisions. Road traffic law is also tagged with topics; users follow topics to
+be notified when the law on them changes.
 
 When the user describes their life (car, bike, job, city, plans), call
 list_topics, pick the topics that genuinely apply, explain your choice in a
-sentence each, and ask before calling follow_topics. Use search_law and
-get_provision to answer questions about what the law says, and always cite
-the act and provision address you used. LawHub's texts are an unofficial
+sentence each, and ask before calling follow_topics.
+
+To answer questions about what the law says, find the act by title with
+find_act and read it with get_provision. search_law searches wording, but only
+in acts that have already been opened (`text_available`). Always cite the act
+and provision address you used. LawHub's texts are an unofficial
 copy; the official source is Dziennik Ustaw.
 """
 
@@ -119,6 +125,21 @@ def _search_law(query: str, limit: int) -> list[dict]:
     return [_provision_summary(pt) for pt in texts]
 
 
+def _find_act(title: str, limit: int) -> list[dict]:
+    acts = find_acts(title, limit=max(1, min(limit, MAX_RESULTS)))
+    loaded = set(ActVersion.objects.filter(act__in=acts, is_current=True).values_list("act_id", flat=True))
+    return [
+        {
+            "act": act.source_id,
+            "title": act.title,
+            "type": act.act_type,
+            "text_available": act.id in loaded,
+            "url": _absolute(act.get_absolute_url()),
+        }
+        for act in acts
+    ]
+
+
 def _provision_summary(pt: ProvisionText) -> dict:
     prov = pt.provision
     return {
@@ -134,8 +155,13 @@ def _provision_summary(pt: ProvisionText) -> dict:
 def _get_provision(act: str, address: str) -> dict:
     act_obj = Act.objects.filter(source_id=act).first()
     if act_obj is None:
-        raise ValueError(f"Unknown act {act!r}; use search_law to find act ids.")
+        raise ValueError(f"Unknown act {act!r}; use find_act to find act ids.")
     version = act_obj.current_version
+    if version is None:
+        try:
+            version = load_act(act).version
+        except TextUnavailable:
+            raise ValueError(f"{act} is published only as a scan: {act_obj.source_url}") from None
     texts = (
         ProvisionText.objects.filter(version=version)
         .filter(Q(provision__address=address) | Q(provision__address__startswith=f"{address}/"))
@@ -208,7 +234,12 @@ def _recent_changes(days: int) -> list[dict]:
 
     changed = []
     for version in ActVersion.objects.filter(is_current=True, imported_at__gte=since).select_related("act"):
-        previous = version.act.versions.filter(version_date__lt=version.version_date).order_by("-version_date").first()
+        # Another source words and splits the same law differently; that isn't a change of the law.
+        previous = (
+            version.act.versions.filter(version_date__lt=version.version_date, source=version.source)
+            .order_by("-version_date")
+            .first()
+        )
         if previous is None:
             continue  # first import of an act is not a change
         before = dict(previous.provision_texts.values_list("provision_id", "content_hash"))
@@ -260,9 +291,16 @@ def build_server() -> MCPServer:
         return await sync_to_async(_search_law)(query, limit)
 
     @server.tool(annotations=_READ_ONLY)
+    async def find_act(title: str, limit: int = 10) -> list[dict]:
+        """Find statutes and regulations in force by words from their title (Polish, any
+        inflected form, e.g. "podatek od spadków"). Returns act ids for get_provision."""
+        return await sync_to_async(_find_act)(title, limit)
+
+    @server.tool(annotations=_READ_ONLY)
     async def get_provision(act: str, address: str) -> dict:
         """Full current text of one provision and everything under it, with its topics.
-        `act` is an id like "DU/1997/602", `address` like "art_81/par_6"."""
+        `act` is an id like "DU/1997/602", `address` like "art_81/par_6". Works for every
+        act in force; the first call for an act fetches its text and takes a few seconds."""
         return await sync_to_async(_get_provision)(act, address)
 
     @server.tool(annotations=_READ_ONLY)
