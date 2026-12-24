@@ -1,8 +1,15 @@
 name: Database backup
 
 # Daily pg_dump of the Neon database, kept as a workflow artifact for 14 days.
-# Needs the repository secret NEON_DIRECT_URL: Neon's *direct* (non-pooler)
-# connection string; pg_dump doesn't work through the transaction pooler.
+#
+# This repository is public, and anybody signed in to GitHub can download its artifacts. The dump
+# holds accounts and what people told us about their families, so it is encrypted before upload and
+# nothing is dumped without the passphrase. Repository secrets:
+#   NEON_DIRECT_URL     Neon's direct (non-pooler) connection string; pg_dump can't use the pooler
+#   BACKUP_PASSPHRASE   a long random password, also kept outside GitHub: without it a backup is useless
+#
+# Restore: openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in lawhub.dump.enc -out lawhub.dump
+#          pg_restore --no-owner --dbname "$NEON_DIRECT_URL" lawhub.dump
 on:
   schedule:
     - cron: "17 2 * * *"
@@ -11,14 +18,24 @@ on:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    container: postgres:17 # pg_dump must be at least the server's major version
+    container: postgres:18 # pg_dump must be at least the server's major version
     steps:
-      - name: Dump
+      - name: Dump and encrypt
+        shell: bash
         env:
           NEON_DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
-        run: pg_dump --format=custom --no-owner --file=lawhub.dump "$NEON_DIRECT_URL"
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ "${#BACKUP_PASSPHRASE}" -lt 20 ]; then
+            echo "Set the BACKUP_PASSPHRASE secret (at least 20 characters); the dump must not leave here unencrypted."
+            exit 1
+          fi
+          command -v openssl > /dev/null || (apt-get update -q && apt-get install -yq openssl)
+          pg_dump --format=custom --no-owner "$NEON_DIRECT_URL" \
+            | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE -out lawhub.dump.enc
       - uses: actions/upload-artifact@v4
         with:
           name: lawhub-db-${{ github.run_id }}
-          path: lawhub.dump
+          path: lawhub.dump.enc
           retention-days: 14
