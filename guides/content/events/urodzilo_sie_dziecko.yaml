@@ -32,6 +32,7 @@ questions:
       unknown: Nie wiem
 
   - profile: marital
+  - profile: spouse_work
   - profile: children_count
     ask: Ile dzieci masz już w domu?
     hint: Bez tego, które właśnie się urodziło.
@@ -172,6 +173,27 @@ phases:
           - when: {sickness: unknown}
             text: Najpierw sprawdź w ZUS, czy masz ubezpieczenie chorobowe. Jeśli tak, należy Ci się zasiłek macierzyński, a nie to świadczenie.
             law: [DU/1999/636 art_29/par_1/pt_1]
+          - when: {work: farmer}
+            text: Jeśli masz ubezpieczenie w KRUS, o pieniądze po porodzie zapytaj tam, a nie w gminie.
+
+      - id: parental_benefit_mother
+        title: Mama dziecka może dostać 1000 zł miesięcznie
+        when: {parent: father, spouse_work: [none, student, contract, business], not: {spouse_work: employee}}
+        text: >-
+          Świadczenie rodzicielskie jest dla osób bez zasiłku macierzyńskiego: 1000 zł miesięcznie przez
+          52 tygodnie. Mama składa wniosek sama. W ciągu 3 miesięcy, żeby dostać wypłatę od miesiąca narodzin.
+        where: Urząd gminy lub miasta
+        deadline: {months: 3, label: 3 miesiące od narodzin}
+        law:
+          - DU/2003/2255 art_17c/par_1/pt_1
+          - DU/2003/2255 art_17c/par_3/pt_1
+          - DU/2003/2255 art_17c/par_5
+          - DU/2003/2255 art_17c/par_9
+          - DU/2003/2255 art_24/par_9
+        notes:
+          - when: {spouse_work: [contract, business]}
+            text: Jeśli mama płaci dobrowolne ubezpieczenie chorobowe, zamiast tego należy jej się zasiłek macierzyński z ZUS.
+            law: [DU/1999/636 art_29/par_1/pt_1]
 
       - id: tax_relief
         title: Odlicz dziecko w PIT
@@ -257,6 +279,20 @@ phases:
           - DU/2024/858 art_19/par_2
           - DU/2024/858 art_20/par_1
           - DU/2024/858 art_27/par_2
+        notes:
+          - when: {work: [employee, contract, business, farmer], spouse_work: [employee, contract, business, farmer]}
+            text: >-
+              Oboje pracujecie, więc celujcie w 1500 zł. Razem musicie mieć składki co najmniej od płacy minimalnej, a każde
+              z Was co najmniej od jej połowy (przy uldze na start i małym ZUS od 30%).
+            law: [DU/2024/858 art_10/par_1]
+          - when:
+              marital: married
+              any:
+                - {spouse_work: [student, pension, none], not: {spouse_work: [employee, contract, business, farmer]}}
+                - {work: [student, pension, none], not: {work: [employee, contract, business, farmer]}}
+            text: >-
+              Jedno z Was nie pracuje, więc wariant za pracę zwykle odpada. Zostaje 500 zł albo 1500 zł na żłobek.
+            law: [DU/2024/858 art_10/par_1]
 
       - id: care_days
         title: Pamiętaj o 2 dniach na dziecko
@@ -266,6 +302,10 @@ phases:
           dzieci i nie przechodzi na kolejny rok.
         where: Pracodawca
         law: [DU/1974/141 art_188]
+        notes:
+          - when: {spouse_work: employee}
+            text: Oboje macie umowę o pracę, więc z tych dni może korzystać tylko jedno z Was. Ustalcie, które.
+            law: [DU/1974/141 art_189¹]
 
       - id: car_seat
         title: Zamontuj fotelik przed pierwszą jazdą

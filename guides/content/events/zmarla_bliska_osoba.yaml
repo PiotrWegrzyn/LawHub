@@ -30,6 +30,8 @@ questions:
     ask: Z czego utrzymywała się ta osoba?
     hint: Możesz zaznaczyć kilka odpowiedzi.
     kind: multi
+    # The profile may already say what the spouse did. Don't ask a widow or widower again.
+    when: {not: {who: spouse, spouse_work: [employee, contract, business, farmer, student, pension, none]}}
     options:
       pension: Emerytura lub renta
       employee: Umowa o pracę
@@ -183,7 +185,7 @@ phases:
 
       - id: unpaid_pension
         title: Odbierz niewypłaconą emeryturę
-        when: {income_source: pension, who: [spouse, child, parent]}
+        when: {who: [spouse, child, parent], any: [{income_source: pension}, {who: spouse, spouse_work: pension}]}
         text: >-
           Jeśli zmarła osoba nie dostała jeszcze świadczenia, na przykład czekała na decyzję, ZUS wypłaci je najbliższym.
         where: ZUS
@@ -192,7 +194,7 @@ phases:
 
       - id: employer
         title: Odezwij się do pracodawcy zmarłej osoby
-        when: {income_source: employee, who: [spouse, parent, child]}
+        when: {who: [spouse, parent, child], any: [{income_source: employee}, {who: spouse, spouse_work: employee}]}
         text: >-
           Rodzinie należy się odprawa pośmiertna: pensja za miesiąc, trzy lub sześć, zależnie od stażu. Pracodawca wypłaca
           też zaległą pensję i pieniądze za niewykorzystany urlop. Jeśli uprawniona jest jedna osoba, dostaje połowę odprawy.
@@ -211,7 +213,7 @@ phases:
     steps:
       - id: succession
         title: Zdecydujcie, co dalej z firmą
-        when: {income_source: business}
+        when: {any: [{income_source: business}, {who: spouse, spouse_work: business}]}
         text: >-
           Jeśli firma ma działać dalej, trzeba powołać zarządcę sukcesyjnego. Po dwóch miesiącach to prawo wygasa.
           Potrzebna jest zgoda osób, do których należy ponad 85% firmy w spadku.
@@ -325,6 +327,10 @@ phases:
         text: Za rok, w którym zmarł mąż lub żona, nadal możesz złożyć wspólne zeznanie, jeśli mieliście wspólność majątkową.
         where: Zeznanie roczne PIT
         law: [DU/1991/350 art_6a/par_1]
+        notes:
+          - when: {any: [{work: business}, {income_source: business}, {spouse_work: business}]}
+            text: Nie dotyczy to roku, w którym jedno z Was rozliczało firmę podatkiem liniowym albo ryczałtem.
+            law: [DU/1991/350 art_6/par_8]
 
       - id: update_profile
         title: Zmień stan cywilny w „O mnie”

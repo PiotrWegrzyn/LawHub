@@ -80,6 +80,15 @@ class FactsTests(SimpleTestCase):
         self.assertEqual(known["city"], "kraków")
         self.assertTrue(known["event_passed"])
 
+    def test_answers_that_stopped_making_sense_are_forgotten(self):
+        questions = content.load().profile
+        by_key = {q.key: q for q in questions}
+        known = {"marital": "married", "spouse_work": ["employee"], "spouse_occupation": "kierowca", "work": ["employee"], "occupation": "lekarka"}
+        facts.remember(known, by_key["work"], ["business"], questions, TODAY)
+        self.assertNotIn("occupation", known)  # with your own business the job is obvious
+        facts.remember(known, by_key["marital"], "divorced", questions, TODAY)
+        self.assertEqual(known, {"marital": "divorced", "work": ["business"]})
+
     def test_deadlines(self):
         day = date(2026, 8, 31)
         self.assertEqual(facts.deadline_date(Deadline("x", days=14), day), date(2026, 9, 14))
@@ -130,6 +139,36 @@ class StepsTests(TestCase):
         uninsured = step_ids("urodzilo-sie-dziecko", {"work": ["business"]}, {**answers, "sickness": "unpaid"})
         self.assertIn("parental_benefit", uninsured)
         self.assertNotIn("maternity_pay_choice", uninsured)
+
+    def notes(self, slug, step, profile, answers):
+        return " ".join(n.note.text for s in build_steps(guide(slug), profile, answers, []) if s.step.id == step for n in s.notes)
+
+    def test_the_spouses_job_matters_when_a_child_is_born(self):
+        both = {"marital": "married", "work": ["employee"], "spouse_work": ["employee"]}
+        one = {**both, "spouse_work": ["none"]}
+        father = {"parent": "father"}
+        self.assertIn("tylko jedno z Was", self.notes("urodzilo-sie-dziecko", "care_days", both, father))
+        self.assertEqual(self.notes("urodzilo-sie-dziecko", "care_days", one, father), "")
+        self.assertIn("Oboje pracujecie", self.notes("urodzilo-sie-dziecko", "active_parent", both, father))
+        self.assertIn("Jedno z Was nie pracuje", self.notes("urodzilo-sie-dziecko", "active_parent", one, father))
+        self.assertIn("parental_benefit_mother", step_ids("urodzilo-sie-dziecko", one, father))
+        self.assertNotIn("parental_benefit_mother", step_ids("urodzilo-sie-dziecko", both, father))
+
+    def test_the_partners_job_matters_at_a_wedding(self):
+        def steps(work, partner):
+            return step_ids("biore-slub", {"work": work}, {"partner_work": partner})
+
+        self.assertIn("health_insurance", steps(["employee"], ["none"]))
+        self.assertNotIn("health_insurance", steps(["employee"], ["student", "contract"]))
+        self.assertIn("ryczałtem", self.notes("biore-slub", "joint_tax", {"work": ["employee"]}, {"partner_work": ["business"]}))
+
+    def test_a_widow_is_not_asked_what_we_already_know(self):
+        g, answers = guide("zmarla-bliska-osoba"), {"who": "spouse"}
+        knows = {"marital": "married", "spouse_work": ["employee"]}
+        self.assertNotIn("income_source", [q.key for q in facts.applicable_questions(g, knows, answers, TODAY)])
+        self.assertIn("employer", step_ids(g.slug, knows, answers))
+        self.assertIn("income_source", [q.key for q in facts.applicable_questions(g, knows, {"who": "parent"}, TODAY)])
+        self.assertIn("income_source", [q.key for q in facts.applicable_questions(g, {}, answers, TODAY)])
 
     def test_a_wedding_ends_the_widows_pension(self):
         self.assertIn("widow_pension", step_ids("biore-slub", {}, {"status_before": "widowed"}))
@@ -286,6 +325,33 @@ class FlowTests(TestCase):
         self.assertNotIn("children_years", Profile.objects.get(user=self.user).facts)  # one year is missing now
         self.client.post(reverse("guides:me_clear"))
         self.assertEqual(Profile.objects.get(user=self.user).facts, {})
+
+    def test_one_answer_leads_to_the_question_it_opens(self):
+        def after(key, value):
+            return self.client.post(reverse("guides:me_question", args=[key]), {"value": value}).url
+
+        self.assertEqual(after("marital", "married"), reverse("guides:me_question", args=["spouse_work"]))
+        self.assertEqual(after("spouse_work", ["business"]), reverse("guides:me"))  # no job to ask about
+        self.assertEqual(after("spouse_work", ["employee"]), reverse("guides:me_question", args=["spouse_occupation"]))
+        self.assertEqual(after("work", ["business"]), reverse("guides:me"))
+        self.assertEqual(after("marital", "single"), reverse("guides:me"))
+
+    def test_a_list_keeps_the_circumstances_it_was_made_for(self):
+        """Adding the newborn to the profile must not make it count twice."""
+        profile = Profile.objects.create(user=self.user, facts={"children_count": "1", "children_years": [2020]})
+        self.client.post(reverse("guides:start", args=["urodzilo-sie-dziecko"]), {"value": "mother"})
+        checklist = Checklist.objects.get()
+        self.client.post(reverse("guides:me_question", args=["children_count"]), {"value": "2"})
+        profile.refresh_from_db()
+        self.assertEqual(profile.facts["children_count"], "2")
+        steps = build_steps(guide("urodzilo-sie-dziecko"), profile.facts, checklist.answers, [])
+        self.assertNotIn("big_family_card", [s.step.id for s in steps])
+
+    def test_erasing_the_profile_reaches_the_lists(self):
+        Profile.objects.create(user=self.user, facts={"marital": "married", "spouse_work": ["none"]})
+        self.client.post(reverse("guides:start", args=["kupuje-auto"]), {"value": "private"})
+        self.client.post(reverse("guides:me_clear"))
+        self.assertEqual(Checklist.objects.get().answers, {"seller": "private", "skipped": []})
 
     def test_home_shows_progress(self):
         Checklist.objects.create(user=self.user, guide="kupuje-auto", answers={"seller": "leasing", "date": "2026-12-20"}, done=["lease_contract"])

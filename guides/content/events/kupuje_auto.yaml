@@ -271,6 +271,7 @@ phases:
           - when: {seller: leasing}
             text: Ten sam limit obejmuje raty leasingu. Przy droższym aucie odliczasz tylko część każdej raty.
             law: [DU/1991/350 art_23/par_1/pt_47a]
+          - text: Jeśli rozliczasz się ryczałtem, kosztów w ogóle nie odliczasz i możesz pominąć ten krok.
 
   - title: Na później
     steps:

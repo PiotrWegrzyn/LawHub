@@ -1,3 +1,4 @@
+from copy import deepcopy
 from datetime import date
 
 from django.contrib import messages
@@ -36,7 +37,7 @@ def start(request, slug):
     profile = _profile(request.user)
     question = fact_rules.next_question(guide, profile.facts, {}, date.today())
     if request.method == "POST":
-        checklist = Checklist(user=request.user, guide=guide.slug)
+        checklist = Checklist(user=request.user, guide=guide.slug, answers=deepcopy(profile.facts))
         return _save_answer(request, guide, checklist, question)
     existing = request.user.checklists.filter(guide=guide.slug).first()
     return _render_question(request, guide, question, {}, profile, existing=existing)
@@ -117,6 +118,7 @@ def _save_answer(request, guide: Guide, checklist: Checklist, question: Question
     checklist.answers["skipped"] = skipped
     if question.in_profile:
         _save_fact(profile, question, value)
+        fact_rules.remember(checklist.answers, question, value, load().profile, date.today())
     else:
         checklist.answers[question.key] = value
     checklist.save()
@@ -133,8 +135,8 @@ def _render_question(request, guide, question, answers, profile, checklist=None,
         {
             "guide": guide,
             "question": question,
-            "value": (profile.facts if question.in_profile else answers).get(question.key),
-            "slots": _slots(question, profile.facts),
+            "value": fact_rules.answer_to(question, profile.facts, answers),
+            "slots": _slots(question, {**profile.facts, **answers}),
             "action": reverse("guides:answer", args=[checklist.pk]) if checklist else reverse("guides:start", args=[guide.slug]),
             "back": _previous(guide, question, applicable, position, checklist),
             "step_number": position + 1,
@@ -178,10 +180,11 @@ def me_question(request, key):
         value, error = read_answer(question, request.POST)
         if not error:
             _save_fact(profile, question, value)
-            following = _next_tile(profile.facts, key)
-            # Going through everything for the first time, or fixing a single answer?
-            if request.POST.get("flow") == "all" and following:
-                return redirect(f"{reverse('guides:me_question', args=[following])}?flow=all")
+            # Going through everything for the first time, or changing a single answer?
+            everything = request.POST.get("flow") == "all"
+            following = _next_tile(profile.facts, key) if everything else _follow_up(profile.facts, key)
+            if following:
+                return redirect(reverse("guides:me_question", args=[following]) + ("?flow=all" if everything else ""))
             return redirect("guides:me")
     keys = _tile_keys(profile.facts)
     return render(
@@ -208,7 +211,11 @@ def me_clear(request):
     profile = _profile(request.user)
     profile.facts = {}
     profile.save(update_fields=["facts"])
-    messages.success(request, "Usunęliśmy wszystko, co było na Twój temat.")
+    keys = {q.key for q in load().profile}
+    for checklist in request.user.checklists.all():
+        checklist.answers = {key: value for key, value in checklist.answers.items() if key not in keys}
+        checklist.save(update_fields=["answers", "updated_at"])
+    messages.success(request, "Usunęliśmy wszystko, co było na Twój temat, także z Twoich list.")
     return redirect("guides:me")
 
 
@@ -223,14 +230,17 @@ def _next_tile(facts: dict, key: str) -> str | None:
     return keys[position + 1] if position + 1 < len(keys) else None
 
 
+def _follow_up(facts: dict, key: str) -> str | None:
+    """An unanswered question that this answer has just opened: "married" leads to the spouse's job."""
+    built = fact_rules.build(facts, {}, date.today())
+    for question in load().profile:
+        if key in fact_rules.condition_keys(question.when) and question.key not in facts and fact_rules.matches(question.when, built):
+            return question.key
+    return None
+
+
 def _save_fact(profile: Profile, question: Question, value) -> None:
-    if value is None:
-        profile.facts.pop(question.key, None)
-    else:
-        profile.facts[question.key] = value
-    # Fewer or more children than before: their years have to be given again.
-    if question.key == "children_count" and len(profile.facts.get("children_years", [])) != int(value or 0):
-        profile.facts.pop("children_years", None)
+    fact_rules.remember(profile.facts, question, value, load().profile, date.today())
     profile.save(update_fields=["facts"])
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import calendar
+from collections.abc import Iterable
 from datetime import date, timedelta
 
 from guides.content import Deadline, Guide, Question
@@ -10,6 +11,10 @@ from guides.content import Deadline, Guide, Question
 
 def build(profile: dict, answers: dict, today: date) -> dict:
     """Profile facts and a guide's answers in one dict, plus the derived ones.
+
+    A checklist's answers include the profile as it was when the list was made,
+    and that copy wins: adding the newborn to the profile later must not turn
+    "a second child" into "a third" on the list about its birth.
 
     We only store years of birth, so ages are the age reached this year.
     """
@@ -53,6 +58,38 @@ def _matches_value(expected, actual) -> bool:
     return bool(wanted & given)
 
 
+def condition_keys(when: dict | None) -> set[str]:
+    """The questions a `when` condition looks at."""
+    keys = set()
+    for key, expected in (when or {}).items():
+        if key == "not":
+            keys |= condition_keys(expected)
+        elif key == "any":
+            keys = keys.union(*map(condition_keys, expected))
+        else:
+            keys.add(key)
+    return keys
+
+
+def remember(known: dict, question: Question, value, questions: Iterable[Question], today: date) -> None:
+    """Store an answer (None: forget it) and drop the ones it makes pointless: no spouse, no spouse's job."""
+    if value is None:
+        known.pop(question.key, None)
+    else:
+        known[question.key] = value
+    # Fewer or more children than before: their years have to be given again.
+    if question.key == "children_count" and len(known.get("children_years", [])) != int(value or 0):
+        known.pop("children_years", None)
+    for other in questions:
+        if other.key in known and not matches(other.when, build(known, {}, today)):
+            del known[other.key]
+
+
+def answer_to(question: Question, profile: dict, answers: dict):
+    """What we know already: from this checklist, or else from the profile."""
+    return answers.get(question.key, profile.get(question.key) if question.in_profile else None)
+
+
 def applicable_questions(guide: Guide, profile: dict, answers: dict, today: date) -> list[Question]:
     facts = build(profile, answers, today)
     return [q for q in guide.questions if matches(q.when, facts)]
@@ -62,8 +99,7 @@ def next_question(guide: Guide, profile: dict, answers: dict, today: date) -> Qu
     """The first question that applies and is neither answered nor skipped."""
     skipped = answers.get("skipped", [])
     for question in applicable_questions(guide, profile, answers, today):
-        known = profile if question.in_profile else answers
-        if known.get(question.key) in (None, "", []) and question.key not in skipped:
+        if answer_to(question, profile, answers) in (None, "", []) and question.key not in skipped:
             return question
     return None
 

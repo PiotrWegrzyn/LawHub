@@ -140,6 +140,5 @@ def describe(question: Question, value) -> str:
 def describe_answers(guide: Guide, profile: dict, answers: dict) -> list[dict]:
     result = []
     for question in fact_rules.applicable_questions(guide, profile, answers, date.today()):
-        known = profile if question.in_profile else answers
-        result.append({"question": question, "answer": describe(question, known.get(question.key))})
+        result.append({"question": question, "answer": describe(question, fact_rules.answer_to(question, profile, answers))})
     return result

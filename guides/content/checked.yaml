@@ -186,6 +186,9 @@ DU/1974/141 art_188:
     § 2. O sposobie wykorzystania w danym roku kalendarzowym zwolnienia, o którym mowa w § 1, decyduje pracownik w pierwszym wniosku składanym w postaci papierowej lub elektronicznej o udzielenie takiego zwolnienia w danym roku kalendarzowym.
     § 3. Zwolnienie od pracy, o którym mowa w § 1, udzielane w wymiarze godzinowym, dla pracownika zatrudnionego w niepełnym wymiarze czasu pracy ustala się proporcjonalnie do wymiaru czasu pracy tego pracownika. Niepełną godzinę zwolnienia od pracy zaokrągla się w górę do pełnej godziny.
     § 4. Przepisy § 1 i 3 w zakresie zwolnienia od pracy udzielanego w wymiarze godzinowym stosuje się odpowiednio do pracownika, dla którego dobowa norma czasu pracy, wynikająca z odrębnych przepisów, jest niższa niż 8 godzin.
+DU/1974/141 art_189¹:
+  checked_on: '2026-12-25'
+  text: Art. 189¹. Jeżeli oboje rodzice lub opiekunowie dziecka są zatrudnieni, z uprawnień określonych w art. 148 pkt 3, art. 178 § 2, art. 186⁷ §1 i art. 188 może korzystać jedno z nich.
 DU/1974/141 art_63¹/par_2:
   checked_on: '2026-12-24'
   text: § 2. Prawa majątkowe ze stosunku pracy przechodzą po śmierci pracownika, w równych częściach, na małżonka oraz inne osoby spełniające warunki wymagane do uzyskania renty rodzinnej w myśl przepisów o emeryturach i rentach z Funduszu Ubezpieczeń Społecznych. W razie braku takich osób prawa te wchodzą do spadku.
@@ -314,6 +317,15 @@ DU/1991/350 art_6/par_4c:
     2) pełnoletnie, które zgodnie z odrębnymi przepisami otrzymywały zasiłek (dodatek) pielęgnacyjny lub rentę socjalną,
     3) pełnoletnie do ukończenia 25. roku życia, uczące się w szkołach, o których mowa w przepisach regulujących system oświatowy lub szkolnictwo wyższe, obowiązujących w Rzeczypospolitej Polskiej oraz w innym państwie
     – podatek może być określony zgodnie z ust. 4d na wniosek wyrażony w rocznym zeznaniu podatkowym.
+DU/1991/350 art_6/par_8:
+  checked_on: '2026-12-25'
+  text: |-
+    8. Sposób opodatkowania, o którym mowa w ust. 2 i 4d, nie ma zastosowania, w przypadku gdy chociażby jeden z małżonków, osoba samotnie wychowująca dziecko lub jej dziecko:
+    1) stosuje przepisy:
+    a) art. 30c lub
+    b) ustawy o zryczałtowanym podatku dochodowym, z wyjątkiem art. 6 ust. 1a tej ustawy
+    – w zakresie osiągniętych w roku podatkowym przychodów, poniesionych kosztów uzyskania przychodów, zobowiązania lub uprawnienia do zwiększania lub pomniejszenia podstawy opodatkowania albo przychodów, zobowiązania lub uprawnienia do dokonywania innych doliczeń lub odliczeń;
+    2) podlega opodatkowaniu na zasadach wynikających z ustawy z dnia 24 sierpnia 2006 r. o podatku tonażowym lub ustawy z dnia 6 lipca 2016 r. o aktywizacji przemysłu okrętowego i przemysłów komplementarnych.
 DU/1991/350 art_6a/par_1:
   checked_on: '2026-12-24'
   text: 1. Wniosek o łączne opodatkowanie dochodów małżonków, między którymi istniała w roku podatkowym wspólność majątkowa, może być także złożony przez podatnika, który pozostawał w związku małżeńskim w roku podatkowym, a jego małżonek zmarł w trakcie roku podatkowego albo zmarł po upływie roku podatkowego przed złożeniem zeznania podatkowego za ten rok.
@@ -814,6 +826,13 @@ DU/2018/647 art_15/par_1/pt_1:
 DU/2022/350 art_74/pt_3:
   checked_on: '2026-12-24'
   text: 3) następującym po upływie 120 dni od dnia dokonania w rejestrze PESEL zmiany danych zawartych w dokumencie paszportowym, o których mowa w art. 12 ust. 1 pkt 1 lit. a–c, f i g;
+DU/2024/858 art_10/par_1:
+  checked_on: '2026-12-25'
+  text: |-
+    1. W przypadku osoby ubiegającej się o świadczenie „aktywni rodzice w pracy” lub otrzymującej to świadczenie, która wspólnie z małżonkiem lub wspólnie z rodzicem dziecka wychowuje dziecko albo zgodnie z oświadczeniem wspólnie z inną osobą zamieszkuje i wychowuje dziecko, świadczenie „aktywni rodzice w pracy” przysługuje, jeżeli zarówno osoba ubiegająca się o świadczenie „aktywni rodzice w pracy” lub otrzymująca to świadczenie, jak i osoba wspólnie z nią wychowująca dziecko, z tytułu aktywności zawodowej podlegają ubezpieczeniom emerytalnemu i rentowym od podstawy, której łączna wysokość wynosi niemniej niż 100 % minimalnego wynagrodzenia za pracę, przy czym podstawa, od której są opłacane składki na ubezpieczenia emerytalne i rentowe każdego z nich, nie może być niższa niż:
+    1) 50 % minimalnego wynagrodzenia za pracę obowiązującego w danym okresie, na który jest ustalane prawo do świadczenia „aktywni rodzice w pracy”;
+    2) 30 % minimalnego wynagrodzenia za pracę obowiązującego w danym okresie, na który jest ustalane prawo do świadczenia „aktywni rodzice w pracy” – w przypadku osób prowadzących pozarolniczą działalność gospodarczą, o których mowa w ust. 4 lub w art. 18a ustawy z dnia 13 października 1998 r. o systemie ubezpieczeń społecznych;
+    3) 30 % minimalnego wynagrodzenia za pracę obowiązującego w styczniu danego roku, na który jest ustalane prawo do świadczenia „aktywni rodzice w pracy” – w przypadku osób prowadzących pozarolniczą działalność gospodarczą, o których mowa w art. 18c ustawy z dnia 13 października 1998 r. o systemie ubezpieczeń społecznych.
 DU/2024/858 art_11/par_1:
   checked_on: '2026-12-24'
   text: 1. Świadczenie „aktywni rodzice w pracy” przysługuje od pierwszego dnia miesiąca, w którym dziecko ukończyło 12. miesiąc życia, do ostatniego dnia miesiąca poprzedzającego miesiąc, w którym dziecko ukończy 36. miesiąc życia.

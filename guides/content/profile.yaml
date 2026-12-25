@@ -15,6 +15,28 @@ marital:
     divorced: Po rozwodzie
     widowed: Wdowiec lub wdowa
 
+spouse_work:
+  short: Praca męża lub żony
+  ask: Z czego utrzymuje się Twój mąż lub żona?
+  hint: Możesz zaznaczyć kilka odpowiedzi. Od tego zależą na przykład świadczenia na dziecko i wspólny PIT.
+  kind: multi
+  when: {marital: married}
+  options: &sources_of_income
+    employee: Umowa o pracę
+    contract: Umowa zlecenia
+    business: {label: Własna działalność, hint: także B2B}
+    farmer: Rolnictwo
+    student: Nauka lub studia
+    pension: Emerytura lub renta
+    none: Obecnie bez pracy
+
+spouse_occupation:
+  short: Zawód męża lub żony
+  ask: Jaki zawód wykonuje Twój mąż lub żona?
+  hint: Na przykład nauczycielka, kierowca, programista.
+  kind: text
+  when: {marital: married, spouse_work: [employee, contract]}
+
 children_count:
   short: Dzieci
   ask: Ile masz dzieci?
@@ -39,21 +61,14 @@ work:
   ask: Z czego się utrzymujesz?
   hint: Możesz zaznaczyć kilka odpowiedzi.
   kind: multi
-  options:
-    employee: Umowa o pracę
-    contract: Umowa zlecenia
-    business: {label: Własna działalność, hint: także B2B}
-    farmer: Rolnictwo
-    student: Nauka lub studia
-    pension: Emerytura lub renta
-    none: Obecnie bez pracy
+  options: *sources_of_income
 
 occupation:
   short: Zawód
   ask: Jaki zawód wykonujesz?
   hint: Na przykład nauczycielka, kierowca, programista.
   kind: text
-  when: {work: [employee, contract, business, farmer]}
+  when: {work: [employee, contract]}
 
 car:
   short: Auto

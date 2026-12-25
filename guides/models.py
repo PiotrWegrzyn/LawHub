@@ -12,6 +12,7 @@ class Checklist(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="checklists")
     guide = models.SlugField(help_text='Slug of a guide in guides/content/events, e.g. "kupuje-auto".')
+    # Answers to the guide's own questions and a copy of the profile from when the list was made.
     answers = models.JSONField(default=dict, blank=True)
     done = models.JSONField(default=list, blank=True, help_text="Ids of the finished steps.")
     created_at = models.DateTimeField(auto_now_add=True)

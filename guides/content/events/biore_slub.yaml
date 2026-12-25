@@ -43,6 +43,19 @@ questions:
       divorced: Po rozwodzie
       widowed: Wdowiec lub wdowa
   - profile: work
+  - key: partner_work
+    short: Praca drugiej osoby
+    ask: Z czego utrzymuje się Twój przyszły mąż lub żona?
+    hint: Możesz zaznaczyć kilka odpowiedzi.
+    kind: multi
+    options:
+      employee: Umowa o pracę
+      contract: Umowa zlecenia
+      business: {label: Własna działalność, hint: także B2B}
+      farmer: Rolnictwo
+      student: Nauka lub studia
+      pension: Emerytura lub renta
+      none: Obecnie bez pracy
   - profile: children_count
   - profile: children_years
   - profile: car
@@ -109,6 +122,11 @@ phases:
               Prowadzisz firmę. Jeśli druga osoba zgodzi się na Twoje zobowiązanie, wierzyciel może sięgnąć po Wasz
               wspólny majątek. Przy rozdzielności jej majątek jest poza zasięgiem.
             law: [DU/1964/59 art_41/par_1, DU/1964/59 art_41/par_2]
+          - when: {partner_work: business}
+            text: >-
+              Druga osoba prowadzi firmę. Zanim zgodzisz się na jej kredyt lub inne zobowiązanie, pamiętaj, że wierzyciel może
+              wtedy sięgnąć także po Wasz wspólny majątek.
+            law: [DU/1964/59 art_41/par_1]
 
   - title: Uważaj na zmiany
     steps:
@@ -217,8 +235,14 @@ phases:
         law: [DU/2018/647 art_15/par_1/pt_1]
 
       - id: health_insurance
-        title: Zgłoś małżonka do ubezpieczenia, jeśli go nie ma
-        text: Dotyczy to osoby bez pracy i własnego ubezpieczenia zdrowotnego. Zgłasza ją druga osoba jako członka rodziny.
+        title: Załatwcie ubezpieczenie zdrowotne
+        when:
+          any:
+            - {partner_work: [student, none], not: {partner_work: [employee, contract, business, farmer, pension]}}
+            - {work: [student, none], not: {work: [employee, contract, business, farmer, pension]}}
+        text: >-
+          Jedno z Was nie pracuje. Jeśli nie ma własnego ubezpieczenia, druga osoba zgłasza je jako członka rodziny. Od tego
+          dnia można leczyć się w ramach NFZ.
         where: Pracodawca albo ZUS
         deadline: {days: 7, label: 7 dni od ślubu}
         law: [DU/2004/2135 art_67/par_3, DU/2004/2135 art_5/pt_3/lit_b]
@@ -245,6 +269,12 @@ phases:
           do końca roku macie wspólność majątkową.
         where: Zeznanie roczne, składane do końca kwietnia
         law: [DU/1991/350 art_6/par_2, DU/1991/350 art_6/par_2a]
+        notes:
+          - when: {any: [{work: business}, {partner_work: business}]}
+            text: >-
+              Jedno z Was prowadzi firmę. Jeśli rozlicza ją podatkiem liniowym albo ryczałtem, wspólnego PIT nie złożycie. Przy
+              skali podatkowej można.
+            law: [DU/1991/350 art_6/par_8]
 
       - id: update_profile
         title: Zmień stan cywilny w „O mnie”
